@@ -342,7 +342,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 20px 24px;color:var(--text2);fon
   <!-- 5 MODEL -->
   <section class="page" id="page-model">
     <h1 class="ptitle">Model potential: how good is it?</h1>
-    <p class="howto"><b>How to read this:</b> everything on this page is the one-time evaluation on <b>held-out data (the last 6 months, for 24 dealers the model never saw)</b>; filters do not apply here.</p>
+    <p class="howto"><b>How to read this:</b> results come from the one-time evaluation on <b>held-out data (the last 6 months, for 24 dealers the model never saw)</b>; the table, scatter, error charts and misses follow your filters, while drivers, partial dependence and the cost curve describe the whole model. <span id="model-sel" class="muted"></span></p>
     <div class="card">
       <h3>Model vs baselines <span class="heldout">held-out: last 6 months, unseen dealers</span></h3>
       <p class="sub" id="model-sub"></p>
@@ -352,23 +352,23 @@ footer{max-width:1500px;margin:0 auto;padding:0 20px 24px;color:var(--text2);fon
     <div class="grid g3 mt">
       <div class="card">
         <h3>Predicted vs actual <span class="heldout">held-out</span></h3>
-        <p class="sub">Test dealers' 6-month sales (TRY) · diagonal = perfect · dashed = ±15%</p>
+        <p class="sub">Held-out dealers in the selection (TRY) · diagonal = perfect · dashed = ±15% · click a dot for detail</p>
         <div class="chart" id="ch-pva"></div>
       </div>
       <div class="card">
-        <h3>Drivers: permutation importance <span class="heldout">held-out</span></h3>
+        <h3>Drivers: permutation importance <span class="heldout">whole model</span></h3>
         <p class="sub">Increase in error (MAE, log scale) when a feature is shuffled</p>
         <div class="chart" id="ch-imp"></div>
       </div>
       <div class="card">
-        <h3>Flag cost curve</h3>
+        <h3>Flag cost curve <span class="heldout">whole model</span></h3>
         <p class="sub" id="cost-sub"></p>
         <div class="legend"><span><i style="background:#8B1A1A;height:3px"></i>Total</span><span><i style="background:#8E8E93"></i>Reviews</span><span><i style="background:#4A0D12"></i>Missed over</span><span><i style="background:#C7861A"></i>Missed under</span></div>
         <div class="chart" id="ch-cost"></div>
       </div>
     </div>
     <div class="card mt">
-      <h3>How the model sees each driver (partial dependence)</h3>
+      <h3>How the model sees each driver (partial dependence) <span class="heldout">whole model</span></h3>
       <p class="sub">Average predicted log sales when one feature is changed and everything else is kept as observed</p>
       <div class="grid g4" id="pd-grid"></div>
     </div>
@@ -1083,21 +1083,83 @@ function renderSegments() {
   $('k-reason').textContent = MODEL.segments.reason;
 }
 
+/* held-out rows that match the current filters (dealer filters, category, brand, period ∩ test months) */
+const TEST = MODEL.test_rows, TEST_DEALERS = new Set(TEST.map(t => t[0]));
+function heldOut() {
+  const ok = new Set(current.filter(r => dimMatch(r.d) && flagMatch(r)).map(r => r.i));
+  const bi = state.brand ? [DATA.brands.indexOf(state.brand)] : [...Array(NB).keys()];
+  const ci = state.cat ? DATA.cats.indexOf(state.cat) : -1;
+  return TEST.filter(t => ok.has(t[0]) && (ci < 0 || t[2] === ci) && t[1] >= state.from && t[1] <= state.to).map(([i, m, c, pm, pr, pp]) => {
+    const w = state.brand ? DATA.brandShare[bi[0]][c] : 1;          // model is brand-agnostic: brand share per category
+    let a = 0; for (const b of bi) a += DATA.series[i][b * NCAT + c][1][m];
+    return {i, m, c, a, model: pm * w, rule: pr * w, peer: pp * w};
+  });
+}
+const log1pReal = (v, m) => Math.log1p(v / DATA.cpi[m] * 100);
+function r2(y, p) { const n = y.length; if (n < 3) return NaN; const my = sum(y) / n; const ss = sum(y, v => (v - my) ** 2); return ss ? 1 - sum(y.map((v, k) => (v - p[k]) ** 2)) / ss : NaN; }
+function evalRows(rows, key) {
+  const y = rows.map(t => log1pReal(t.a, t.m)), p = rows.map(t => log1pReal(t[key], t.m));
+  const byD = {}; rows.forEach(t => { const g = byD[t.i] || (byD[t.i] = {a: 0, p: 0}); g.a += t.a; g.p += t[key]; });
+  const ds = Object.values(byD), A = sum(ds, g => g.a);
+  return {row_MAE_log: rows.length ? sum(y.map((v, k) => Math.abs(v - p[k]))) / rows.length : NaN, row_R2_log: r2(y, p),
+          WAPE: A ? sum(ds, g => Math.abs(g.p - g.a)) / A : NaN, MAE_TRY: ds.length ? sum(ds, g => Math.abs(g.p - g.a)) / ds.length : NaN,
+          R2: r2(ds.map(g => g.a), ds.map(g => g.p)), within_15pct: ds.length ? ds.filter(g => Math.abs(g.p / g.a - 1) <= 0.15).length / ds.length : NaN, n: ds.length};
+}
+
 function renderModel() {
-  const t = MODEL.test, names = {model: 'Model (' + MODEL.selection.chosen + ')', baseline_phase1_rule: 'Baseline a: phase 1 rule', baseline_peer_average: 'Baseline b: peer average'};
+  const rows = heldOut(), nd = new Set(rows.map(t => t.i)).size;
+  const tm = [Math.max(state.from, 18), Math.min(state.to, 23)];
+  $('model-sel').innerHTML = rows.length ? `· Showing <b>${nd}</b> of ${TEST_DEALERS.size} held-out dealers, ${rows.length} rows, ${mLabel(tm[0])} – ${mLabel(tm[1])}${state.cat ? ' · ' + esc(state.cat) : ''}${state.brand ? ' · ' + esc(state.brand) : ''}.` : '';
+  const names = {model: 'Model (' + MODEL.selection.chosen + ')', rule: 'Baseline a: phase 1 rule', peer: 'Baseline b: peer average'};
   const cols = [['row_MAE_log', 'Row MAE (log)', v => nf(v, 3), 'min'], ['row_R2_log', 'Row R² (log)', v => nf(v, 3), 'max'],
                 ['WAPE', 'Dealer WAPE', v => fmtPct(v), 'min'], ['MAE_TRY', 'Dealer MAE', v => fmtTRY(v), 'min'],
                 ['R2', 'Dealer R²', v => nf(v, 3), 'max'], ['within_15pct', 'Dealers within ±15%', v => fmtPct(v, 0), 'max']];
-  const keys = Object.keys(names);
-  const best = Object.fromEntries(cols.map(([k, , , dir]) => [k, (dir === 'min' ? Math.min : Math.max)(...keys.map(m => t[m][k]))]));
-  $('tbl-metrics').innerHTML = `<thead><tr><th>Held-out test</th>${cols.map(c => `<th class="r">${c[1]}</th>`).join('')}</tr></thead><tbody>` +
-    keys.map(m => `<tr${m === 'model' ? ' class="emph"' : ''}><td>${esc(names[m])}</td>${cols.map(([k, , f]) => `<td class="r num${t[m][k] === best[k] ? ' best' : ''}">${f(t[m][k])}</td>`).join('')}</tr>`).join('') + '</tbody>';
-  $('model-sub').innerHTML = `Row level: dealer × month × category, log scale · decision level: dealer 6-month totals in TRY · ${MODEL.split.test_dealers} unseen dealers × ${MODEL.split.test_months[0]} … ${MODEL.split.test_months[1]}`;
-  $('model-verdict').innerHTML = (MODEL.beats ? '<b>The model beats both baselines on held-out data</b> (row MAE and dealer WAPE). ' : '<b>The model does not beat both baselines on every metric</b> – reported as is, no tuning on the test set. ') +
-    `Chosen by time-ordered, dealer-grouped CV inside the training data (${MODEL.selection.folds.n} folds); the test set was opened once on ${esc(MODEL.evaluated_at.replace('T', ' '))}. Best in each column in red.`;
-  scatterXY($('ch-pva'), MODEL.test_scatter.map(p => ({x: p.pred, y: p.actual, color: Math.abs(p.actual / p.pred - 1) <= 0.15 ? C.ok : C.actual,
-    tip: `<b>${esc(p.name)}</b><br>Model ${fmtTRY(p.pred)}<br>Actual ${fmtTRY(p.actual)} (${fmtSPct(p.actual / p.pred - 1)})`})),
-    {xLabel: 'Model prediction (TRY, 6 months)', yLabel: 'Actual (TRY)', lines: [{k: 1, color: C.text, dash: '5 4', label: 'perfect'}, {k: 1.15, color: C.gray, dash: '3 3'}, {k: 0.85, color: C.gray, dash: '3 3'}]});
+  const fmtM = (f, v) => isFinite(v) ? f(v) : '–';
+  if (!rows.length) {
+    $('tbl-metrics').innerHTML = `<tbody><tr><td class="empty">No held-out rows match the filters. The test set is ${TEST_DEALERS.size} dealers × May–Oct 2026 – widen the period, segment or dealer filters.</td></tr></tbody>`;
+    $('model-verdict').textContent = '';
+    ['ch-pva', 'ch-errseg', 'ch-errcat'].forEach(id => $(id).innerHTML = '<div class="empty">No held-out rows in selection</div>');
+    $('tbl-misses').innerHTML = '';
+  } else {
+    const t = Object.fromEntries(Object.keys(names).map(k => [k, evalRows(rows, k)]));
+    const keys = Object.keys(names);
+    const best = Object.fromEntries(cols.map(([k, , , dir]) => [k, (dir === 'min' ? Math.min : Math.max)(...keys.map(m => isFinite(t[m][k]) ? t[m][k] : (dir === 'min' ? Infinity : -Infinity)))]));
+    $('tbl-metrics').innerHTML = `<thead><tr><th>Held-out test</th>${cols.map(c => `<th class="r">${c[1]}</th>`).join('')}</tr></thead><tbody>` +
+      keys.map(m => `<tr${m === 'model' ? ' class="emph"' : ''}><td>${esc(names[m])}</td>${cols.map(([k, , f]) => `<td class="r num${t[m][k] === best[k] ? ' best' : ''}">${fmtM(f, t[m][k])}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    const full = rows.length === TEST.length;
+    const beatsSel = t.model.WAPE < Math.min(t.rule.WAPE, t.peer.WAPE) && t.model.row_MAE_log < Math.min(t.rule.row_MAE_log, t.peer.row_MAE_log);
+    $('model-verdict').innerHTML = (full ? (MODEL.beats ? '<b>The model beats both baselines on held-out data</b> (row MAE and dealer WAPE). ' : '<b>The model does not beat both baselines on every metric</b> – reported as is. ')
+        : `<b>Filtered view (${nd} dealer${nd === 1 ? '' : 's'}):</b> the model ${beatsSel ? 'beats' : 'does not beat'} both baselines on row MAE and dealer WAPE here. Small selections are noisy; R² needs ≥ 3 dealers. `) +
+      `Chosen by time-ordered, dealer-grouped CV inside the training data (${MODEL.selection.folds.n} folds); the test set was opened once on ${esc(MODEL.evaluated_at.replace('T', ' '))}; filtering only re-scores the saved predictions. Best in each column highlighted.`;
+    const byD = {};
+    rows.forEach(r => { const g = byD[r.i] || (byD[r.i] = {i: r.i, a: 0, p: 0}); g.a += r.a; g.p += r.model; });
+    const dl = Object.values(byD).map(g => Object.assign(g, {err: g.a / g.p - 1, d: D[g.i]}));
+    scatterXY($('ch-pva'), dl.map(g => ({x: g.p, y: g.a, color: Math.abs(g.err) <= 0.15 ? C.ok : C.actual,
+      tip: `<b>${esc(g.d.name)}</b><br><span class="m">${esc(segName(g.d))}</span><br>Model ${fmtTRY(g.p)}<br>Actual ${fmtTRY(g.a)} (${fmtSPct(g.err)})`, onClick: () => openDetail(g.d.id)})),
+      {xLabel: 'Model prediction (TRY, held-out months)', yLabel: 'Actual (TRY)', lines: [{k: 1, color: C.text, dash: '5 4', label: 'perfect'}, {k: 1.15, color: C.gray, dash: '3 3'}, {k: 0.85, color: C.gray, dash: '3 3'}]});
+    const errBy = keyFn => { const g = {}; rows.forEach(r => { const k = keyFn(r); const o = g[k] || (g[k] = {key: k, actual: 0, pred: 0, ae: 0, n: 0}); o.actual += r.a; o.pred += r.model; o.ae += Math.abs(log1pReal(r.a, r.m) - log1pReal(r.model, r.m)); o.n++; });
+      return Object.values(g).map(o => ({label: o.key, value: o.actual / o.pred - 1, color: o.actual >= o.pred ? C.actual : C.under,
+        tip: `<b>${esc(o.key)}</b><br>Actual ${fmtTRY(o.actual)}<br>Model ${fmtTRY(o.pred)}<br>Bias ${fmtSPct(o.actual / o.pred - 1)} · MAE(log) ${nf(o.ae / o.n, 3)}`})); };
+    hbars($('ch-errseg'), errBy(r => segName(D[r.i])).sort((a, b) => SEGS.findIndex(s => s.segment_name === a.label) - SEGS.findIndex(s => s.segment_name === b.label)), {fmt: v => fmtSPct(v), ml: 190});
+    hbars($('ch-errcat'), errBy(r => DATA.cats[r.c]), {fmt: v => fmtSPct(v), ml: 190});
+    const misses = dl.sort((a, b) => Math.abs(b.err) - Math.abs(a.err)).slice(0, 10).map(g => {
+      const u = MODEL.unusual[g.d.id];
+      return {dealer_id: g.d.id, dealer_name: g.d.name, district: g.d.district, actual_try: g.a, model_try: g.p, pct_err: g.err,
+        likely_reason: u ? `Unusual catchment (${u}) – few comparable training dealers` : g.err > 0 ? "Typical catchment but sells far more – strong dealer execution the catchment can't show"
+                                                                                       : "Typical catchment but sells far less – weak dealer execution / local issue the catchment can't show"};
+    });
+    renderTable($('tbl-misses'), [
+      {key: 'i', label: '#', fmt: (r, i) => i + 1},
+      {key: 'dealer_name', label: 'Dealer', fmt: r => `<b>${esc(r.dealer_name)}</b> <span class="muted">${r.dealer_id} · ${esc(r.district)}</span>`},
+      {key: 'actual_try', label: 'Actual', num: true, fmt: r => fmtTRY(r.actual_try)},
+      {key: 'model_try', label: 'Model', num: true, fmt: r => fmtTRY(r.model_try)},
+      {key: 'pct_err', label: 'Actual ÷ model − 1', num: true, fmt: r => `<span class="${r.pct_err > 0 ? 'gap-pos' : 'gap-neg'}">${fmtSPct(r.pct_err)}</span>`},
+      {key: 'likely_reason', label: 'Likely reason', cls: 'wrap'},
+    ], misses, null, {rowAttr: r => ` class="click" data-id="${r.dealer_id}"`, onRow: openDetail});
+  }
+  $('model-sub').innerHTML = `Row level: dealer × month × category, log scale · decision level: dealer totals in TRY over the held-out months · test set = ${MODEL.split.test_dealers} unseen dealers × ${MODEL.split.test_months[0]} … ${MODEL.split.test_months[1]}`;
+
+  // ---- whole-model views (not filtered)
   const label = {log_households_c: 'Catchment households (log)', category: 'Category', income_index: 'Income index', avg_temp_c: 'Temperature (°C)',
                  rival_stores_per_10k_hh: 'Rivals / 10k hh', avg_household_size: 'Household size', new_housing_lag1_3_per_1000hh: 'New homes, lag 1–3m',
                  new_housing_12m_per_1000hh: 'New homes, 12m', month_of_year: 'Month of year', urban_flag: 'Urban flag'};
@@ -1118,18 +1180,6 @@ function renderModel() {
     ['Temperature °C (AC vs other)', [{k: 'avg_temp_c (Air conditioner)', c: C.actual}, {k: 'avg_temp_c (other categories)', c: C.gray, dash: '4 3'}], v => nf(v, 0)]];
   $('pd-grid').innerHTML = pdDefs.map((p, i) => `<div><div class="muted" style="font-weight:600;color:var(--text);margin-bottom:2px">${p[0]}</div><div class="chart" id="pd-${i}"></div></div>`).join('');
   pdDefs.forEach(([, ss, fx], i) => lineXY($('pd-' + i), ss.map(s => ({pts: pd[s.k].x.map((x, j) => [x, pd[s.k].y[j]]), color: s.c, dash: s.dash || ''})), {height: 170, xFmt: fx, yFmt: v => nf(v, 1), ml: 40}));
-  const errItems = (list, lab) => list.map(e => ({label: lab ? lab(e.key) : e.key, value: e.bias_pct, color: e.bias_pct >= 0 ? C.actual : C.under,
-    tip: `<b>${esc(e.key)}</b><br>Actual ${fmtTRY(e.actual)}<br>Model ${fmtTRY(e.pred)}<br>Bias ${fmtSPct(e.bias_pct)} · MAE(log) ${nf(e.mae_log, 3)}`}));
-  hbars($('ch-errseg'), errItems(MODEL.segments.test_errors_by_segment), {fmt: v => fmtSPct(v), ml: 190});
-  hbars($('ch-errcat'), errItems(MODEL.errors.category), {fmt: v => fmtSPct(v), ml: 190});
-  renderTable($('tbl-misses'), [
-    {key: 'i', label: '#', fmt: (r, i) => i + 1},
-    {key: 'dealer_name', label: 'Dealer', fmt: r => `<b>${esc(r.dealer_name)}</b> <span class="muted">${r.dealer_id} · ${esc(r.district)}</span>`},
-    {key: 'actual_try', label: 'Actual', num: true, fmt: r => fmtTRY(r.actual_try)},
-    {key: 'model_try', label: 'Model', num: true, fmt: r => fmtTRY(r.model_try)},
-    {key: 'pct_err', label: 'Actual ÷ model − 1', num: true, fmt: r => `<span class="${r.pct_err > 0 ? 'gap-pos' : 'gap-neg'}">${fmtSPct(r.pct_err)}</span>`},
-    {key: 'likely_reason', label: 'Likely reason', cls: 'wrap'},
-  ], MODEL.top_misses, null);
 }
 
 function renderDealers() {

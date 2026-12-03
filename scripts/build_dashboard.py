@@ -189,15 +189,34 @@ for did, r in dd.iterrows():
                       rep=r.sales_rep, share=round(r.sqm_share, 4), hh=round(r.hh_c, 1), pop=round(r.pop_c, 1),
                       inc=float(r.income_index), nh=round(r.nh_c, 2), rd=round(r.rival_density, 4),
                       hhs=float(r.avg_household_size), urban=int(r.urban_flag), seg=r.seg))
+# held-out predictions (saved by train_model.py; re-scored live under filters - no new test evaluation)
+tp = read("test_predictions.csv", MODELS)
+didx = {d: i for i, d in enumerate(dealers.dealer_id)}
+midx = {m: i for i, m in enumerate(months)}
+test_rows = [[didx[r.dealer_id], midx[r.month], cats.index(r.category), round(r.pred_real_try), round(r.base_rule_try), round(r.base_peer_try)]
+             for r in tp.itertuples()]
+cpi = read("price_index.csv").set_index("month").cpi_index.reindex(months).round(3).tolist()
+# likely-reason helper: catchment features far (|z| > 2) from the training dealers (same rule as train_model.py)
+split = json.load(open(os.path.join(DATA, "split.json"), encoding="utf-8"))
+cf = pd.DataFrame({"catchment size": dd.hh_c, "income": dd.income_index, "new-housing rate": dd.nh_c / dd.hh_c * 1000,
+                   "rival density": dd.rival_density, "household size": dd.avg_household_size})
+trn = cf.loc[split["train_dealers"]]
+z = (cf - trn.mean()) / trn.std()
+unusual = {d: ", ".join(f"{k} {'high' if v > 0 else 'low'}" for k, v in z.loc[d].items() if abs(v) > 2)
+           for d in split["test_dealers"]}
+unusual = {d: v for d, v in unusual.items() if v}
+check(len(test_rows) == metrics["split"]["test_rows"], f"{len(test_rows)} held-out rows embedded for filtered evaluation")
+
 segs_dash = {k: segj[k] for k in ("k", "elbow_k", "best_silhouette_k", "reason", "features", "curve", "segments",
                                    "test_errors_by_segment")}
 model = {"band": metrics["band"], "test": metrics["test"], "beats": metrics["model_beats_baselines"],
          "selection": metrics["selection"], "split": metrics["split"], "evaluated_at": metrics["test_evaluated_at"],
          "importance": metrics["importance"], "pdp": metrics["pdp"], "errors": metrics["errors"],
          "top_misses": metrics["top_misses"], "test_scatter": metrics["test_scatter"],
-         "features": metrics["features"], "dropped": metrics["dropped"], "segments": segs_dash}
+         "features": metrics["features"], "dropped": metrics["dropped"], "segments": segs_dash,
+         "test_rows": test_rows, "unusual": unusual}
 payload = dict(months=months, brands=brands, cats=cats, dealers=dlist, districts=districts.to_dict(orient="records"),
-               series=series, pot=potarr, brandShare=brand_share, model=model,
+               series=series, pot=potarr, brandShare=brand_share, model=model, cpi=cpi,
                built=pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"))
 
 with open(TEMPLATE, encoding="utf-8") as fh:

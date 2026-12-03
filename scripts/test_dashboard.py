@@ -83,6 +83,22 @@ with sync_playwright() as p:
     check(page.locator("#ch-pva svg circle").count() == 24, "predicted-vs-actual shows the 24 test dealers")
     check(page.locator("#pd-grid svg").count() == 4 and page.locator("#ch-cost svg path").count() >= 4, "PD charts + cost curve drawn")
     check(page.locator("#tbl-misses tbody tr").count() == 10, "top-10 misses table")
+    import json
+    mj = json.load(open(os.path.join(ROOT, "models", "metrics.json"), encoding="utf-8"))["test"]["model"]
+    cells = page.eval_on_selector_all("#tbl-metrics tbody tr:first-child td", "els => els.map(e => e.textContent)")
+    check(abs(num(cells[1]) - mj["row_MAE_log"]) < 0.0006 and abs(num(cells[3]) / 100 - mj["WAPE"]) < 0.0006,
+          f"unfiltered Model table reproduces metrics.json (row MAE {cells[1]}, WAPE {cells[3]})")
+    print("== Model page follows filters")
+    for sel, val in [("#f-province", "İstanbul"), ("#f-segment", "S2"), ("#f-tier", "A"), ("#f-type", "Exclusive"),
+                     ("#f-cat", "Air conditioner"), ("#f-brand", "Beko"), ("#f-from", "21"), ("#f-flag", "mover")]:
+        page.click("#reset")
+        before = page.inner_text("#tbl-metrics") + page.inner_text("#tbl-misses")
+        page.select_option(sel, val)
+        check(before != page.inner_text("#tbl-metrics") + page.inner_text("#tbl-misses"), f"Model page: {sel} = {val} changes the held-out results")
+    page.click("#reset")
+    page.select_option("#f-to", "10")
+    check("No held-out rows" in page.inner_text("#tbl-metrics"), "period without test months shows a clear message")
+    page.click("#reset")
     page.click("#tabs button[data-page='fairness']")
     t_model = page.inner_text("#rank-title")
     page.click("#view-rule")

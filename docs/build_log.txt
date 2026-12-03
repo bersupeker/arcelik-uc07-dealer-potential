@@ -49,6 +49,7 @@
   PASS  EMPEROR peer index >= 130 (segment and phase 1 peers)
   PASS  EMPEROR has no negative flags
   PASS  EMPEROR actual > model potential (outperforms its catchment)
+  PASS  1008 held-out rows embedded for filtered evaluation
 
-Wrote /Users/bersupeker/arcelik_uc07/dashboard/index.html (935 KB, theme cottoncandy)
+Wrote /Users/bersupeker/arcelik_uc07/dashboard/index.html (974 KB, theme cottoncandy)
 All checks passed.
