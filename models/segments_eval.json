@@ -1,0 +1,41 @@
+{
+  "adjusted_rand_index": 0.9767083269012883,
+  "k": 5,
+  "crosstab": {
+    "Affluent urban core": {
+      "Affluent urban core": 23,
+      "Fast-growing suburb": 0,
+      "Large-family heartland": 0,
+      "Saturated competitive centre": 1,
+      "Small-town low density": 0
+    },
+    "Crowded competitive centres": {
+      "Affluent urban core": 0,
+      "Fast-growing suburb": 0,
+      "Large-family heartland": 0,
+      "Saturated competitive centre": 33,
+      "Small-town low density": 0
+    },
+    "Growing suburbs": {
+      "Affluent urban core": 0,
+      "Fast-growing suburb": 27,
+      "Large-family heartland": 0,
+      "Saturated competitive centre": 0,
+      "Small-town low density": 0
+    },
+    "Large-family heartland": {
+      "Affluent urban core": 0,
+      "Fast-growing suburb": 0,
+      "Large-family heartland": 26,
+      "Saturated competitive centre": 0,
+      "Small-town low density": 0
+    },
+    "Small-town low density": {
+      "Affluent urban core": 0,
+      "Fast-growing suburb": 0,
+      "Large-family heartland": 0,
+      "Saturated competitive centre": 0,
+      "Small-town low density": 10
+    }
+  }
+}

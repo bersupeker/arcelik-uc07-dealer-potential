@@ -1,0 +1,54 @@
+== Row counts
+  districts                62
+  dealers                 120
+  monthly_sales         40320
+  predictions             120
+  crossfit_potential    20160
+  PASS  monthly_sales = dealers × 24 × 2 × 7
+  PASS  24 months Nov 2024 – Oct 2026
+  PASS  potential for every dealer × month × category
+  PASS  predictions.csv has every dealer with a segment
+  PASS  districts: no nulls in key columns
+  PASS  dealers: no nulls in key columns
+  PASS  monthly_sales: no nulls in key columns
+
+== Sanity checks - Full period (Nov 2024 - Oct 2026)
+  Over-targeted (model)           22 dealers (18.3%)
+  Under-targeted (model)          23 dealers (19.2%)
+  Over-targeted (rule)            16 dealers (13.3%)
+  Under-targeted (rule)           38 dealers (31.7%)
+  Chronic miss                    32 dealers (26.7%)
+  Under-penetrated area            8 dealers ( 6.7%)
+  Outperformer on soft target     25 dealers (20.8%)
+  PASS  model flags over 18% / under 19% within 10–25%
+  INFO  phase 1 rule flag shares are informational in phase 2 (the rule mis-reads the new built-in relationships)
+  PASS  phase 1 potential index range 12.9 - 76.1 within 0-100
+  PASS  sum of phase 1 fair targets = sum of targets in every region
+  EMPEROR: actual ₺2,205.0M (runner-up ₺2,070.4M), model potential ₺1,144.4M, attainment 187.3%, segment peer 166, phase 1 peer 224, target÷potential 1.03, rule ratio 1.18, flags []
+  PASS  EMPEROR is #1 by total actual sales
+  PASS  EMPEROR attainment >= 110%
+  PASS  EMPEROR peer index >= 130 (segment and phase 1 peers)
+  PASS  EMPEROR has no negative flags
+  PASS  EMPEROR actual > model potential (outperforms its catchment)
+
+== Sanity checks - Dashboard default (last 12 months)
+  Over-targeted (model)           22 dealers (18.3%)
+  Under-targeted (model)          23 dealers (19.2%)
+  Over-targeted (rule)            16 dealers (13.3%)
+  Under-targeted (rule)           38 dealers (31.7%)
+  Chronic miss                    32 dealers (26.7%)
+  Under-penetrated area            8 dealers ( 6.7%)
+  Outperformer on soft target     25 dealers (20.8%)
+  PASS  model flags over 18% / under 19% within 10–25%
+  INFO  phase 1 rule flag shares are informational in phase 2 (the rule mis-reads the new built-in relationships)
+  PASS  phase 1 potential index range 12.9 - 76.1 within 0-100
+  PASS  sum of phase 1 fair targets = sum of targets in every region
+  EMPEROR: actual ₺1,231.0M (runner-up ₺1,178.1M), model potential ₺641.5M, attainment 187.7%, segment peer 165, phase 1 peer 221, target÷potential 1.02, rule ratio 1.18, flags []
+  PASS  EMPEROR is #1 by total actual sales
+  PASS  EMPEROR attainment >= 110%
+  PASS  EMPEROR peer index >= 130 (segment and phase 1 peers)
+  PASS  EMPEROR has no negative flags
+  PASS  EMPEROR actual > model potential (outperforms its catchment)
+
+Wrote /Users/bersupeker/arcelik_uc07/dashboard/index.html (935 KB, theme cottoncandy)
+All checks passed.

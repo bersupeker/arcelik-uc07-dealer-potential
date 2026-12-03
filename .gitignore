@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+~$*
+# generator answer key - kept private (regenerate with scripts/run_all.py)
+truth/

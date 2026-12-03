@@ -1,0 +1,108 @@
+{
+  "chosen": "HGB(depth=5, lr=0.1, leaf=150)",
+  "config": {
+    "model": "hgb",
+    "max_depth": 5,
+    "learning_rate": 0.1,
+    "min_samples_leaf": 150,
+    "max_iter": 400
+  },
+  "smearing_factor": 1.0055298846146583,
+  "selected_at": "2026-12-03T20:05:44",
+  "cv": [
+    {
+      "config": "HGB(depth=5, lr=0.1, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1810640708616122,
+      "cv_dealer_WAPE": 0.158994167042131,
+      "cv_dealer_WAPE_sd": 0.02928171834261669
+    },
+    {
+      "config": "HGB(depth=5, lr=0.05, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.18160872304601636,
+      "cv_dealer_WAPE": 0.15789028821024148,
+      "cv_dealer_WAPE_sd": 0.029737070167716744
+    },
+    {
+      "config": "HGB(depth=3, lr=0.1, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1831101145190642,
+      "cv_dealer_WAPE": 0.16387874334332136,
+      "cv_dealer_WAPE_sd": 0.02934575186689679
+    },
+    {
+      "config": "HGB(depth=5, lr=0.1, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1846554167054375,
+      "cv_dealer_WAPE": 0.15988614819055785,
+      "cv_dealer_WAPE_sd": 0.02826928935448051
+    },
+    {
+      "config": "HGB(depth=3, lr=0.05, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1849368322047567,
+      "cv_dealer_WAPE": 0.16374539264987314,
+      "cv_dealer_WAPE_sd": 0.030741237663749366
+    },
+    {
+      "config": "HGB(depth=5, lr=0.05, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.18730027479991157,
+      "cv_dealer_WAPE": 0.15825804862410234,
+      "cv_dealer_WAPE_sd": 0.032123171936168114
+    },
+    {
+      "config": "HGB(depth=3, lr=0.1, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.18748366202529546,
+      "cv_dealer_WAPE": 0.15985311647977477,
+      "cv_dealer_WAPE_sd": 0.03210323871909812
+    },
+    {
+      "config": "HGB(depth=3, lr=0.05, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1903869095751878,
+      "cv_dealer_WAPE": 0.15832690681772923,
+      "cv_dealer_WAPE_sd": 0.03297189789872153
+    },
+    {
+      "config": "Ridge(alpha=10.0)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.24816321807141434,
+      "cv_dealer_WAPE": 0.14887278420837327,
+      "cv_dealer_WAPE_sd": 0.0312890939379418
+    },
+    {
+      "config": "Ridge(alpha=1.0)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.2492157005358297,
+      "cv_dealer_WAPE": 0.1488774882392427,
+      "cv_dealer_WAPE_sd": 0.031296688360900764
+    },
+    {
+      "config": "Ridge(alpha=0.1)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.24935606382758901,
+      "cv_dealer_WAPE": 0.14888745420808572,
+      "cv_dealer_WAPE_sd": 0.031304545136336584
+    },
+    {
+      "config": "Ridge(alpha=100.0)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.24964329367109597,
+      "cv_dealer_WAPE": 0.15113892375428303,
+      "cv_dealer_WAPE_sd": 0.03083626729542455
+    }
+  ],
+  "folds": {
+    "n": 15,
+    "dealer_groups": 5,
+    "cutoffs_month_idx": [
+      9,
+      12,
+      15
+    ],
+    "validation_window": 3
+  }
+}

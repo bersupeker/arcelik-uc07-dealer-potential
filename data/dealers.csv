@@ -1,0 +1,121 @@
+﻿dealer_id,dealer_name,district_id,province,dealer_type,tier,store_sqm,opening_year,sales_rep
+D001,Kılıç Elektronik,IST01,İstanbul,Exclusive,C,250,1994,Ayşe Kara
+D002,Sönmez Home Store,IST01,İstanbul,Multi-brand,B,540,2015,Mehmet Öz
+D003,Kurt Elektrik,IST01,İstanbul,Exclusive,B,410,2004,Zeynep Arı
+D004,Tuna Beyaz Eşya,IST01,İstanbul,Exclusive,B,550,2004,Burak Tan
+D005,Toprak Elektrik,IST02,İstanbul,Multi-brand,B,460,1989,Mehmet Öz
+D006,Ünlü Ev Aletleri,IST02,İstanbul,Multi-brand,C,200,2023,Zeynep Arı
+D007,Er Home Store,IST02,İstanbul,Multi-brand,A,920,2018,Burak Tan
+D008,Yıldız Mağazacılık,IST03,İstanbul,Exclusive,A,1040,1991,Zeynep Arı
+D009,Sedef Elektronik,IST03,İstanbul,Exclusive,B,540,2017,Burak Tan
+D010,Bayram Mağazacılık,IST03,İstanbul,Exclusive,C,260,1992,Ayşe Kara
+D011,Er Elektrik & Oğulları,IST04,İstanbul,Multi-brand,A,790,1987,Burak Tan
+D012,Kervan Elektronik,IST04,İstanbul,Exclusive,B,380,1987,Ayşe Kara
+D013,Doğan Elektrik & Oğulları,IST04,İstanbul,Exclusive,B,500,1989,Mehmet Öz
+D014,Duman Beyaz Eşya,IST05,İstanbul,Exclusive,A,770,2008,Ayşe Kara
+D015,Başkent Home Store,IST05,İstanbul,Multi-brand,C,150,2019,Mehmet Öz
+D016,Tuna Ticaret,IST05,İstanbul,Multi-brand,A,740,1995,Zeynep Arı
+D017,Polat Ev Aletleri,IST06,İstanbul,Exclusive,B,580,2007,Mehmet Öz
+D018,Özdemir Mağazacılık,IST06,İstanbul,Exclusive,A,1120,2015,Zeynep Arı
+D019,Yıldız Ev Aletleri,IST07,İstanbul,Exclusive,A,870,2015,Zeynep Arı
+D020,Demir Elektronik,IST07,İstanbul,Exclusive,A,1110,2017,Burak Tan
+D021,Akyol Elektrik & Oğulları,IST08,İstanbul,Exclusive,A,730,1985,Burak Tan
+D022,Duman Dayanıklı Tüketim,IST08,İstanbul,Exclusive,C,250,2011,Ayşe Kara
+D023,Er Mağazacılık,IST09,İstanbul,Exclusive,C,280,2014,Ayşe Kara
+D024,Anadolu Elektrik & Oğulları,IST09,İstanbul,Multi-brand,B,490,1995,Mehmet Öz
+D025,Işık Elektrik,IST10,İstanbul,Multi-brand,A,890,2012,Mehmet Öz
+D026,Deniz Ev Aletleri,IST10,İstanbul,Exclusive,A,790,2009,Zeynep Arı
+D027,Altın Ev Aletleri,IST11,İstanbul,Multi-brand,B,380,1986,Zeynep Arı
+D028,Uslu Home Store,IST11,İstanbul,Multi-brand,A,1420,2014,Burak Tan
+D029,EMPEROR Sarp Sergin Ünal,IST12,İstanbul,Exclusive,A,1500,1998,Burak Tan
+D030,Deniz Elektronik,IST12,İstanbul,Multi-brand,C,220,2007,Ayşe Kara
+D031,Kılıç Elektrik & Oğulları,IST13,İstanbul,Multi-brand,C,240,2017,Ayşe Kara
+D032,Ufuk Ev Aletleri,IST13,İstanbul,Exclusive,B,340,2011,Mehmet Öz
+D033,Akın Ev Aletleri,IST14,İstanbul,Multi-brand,B,570,2007,Mehmet Öz
+D034,Koç Kardeşler Ticaret,IST14,İstanbul,Exclusive,A,1010,1992,Zeynep Arı
+D035,Kurt Mağazacılık,IST15,İstanbul,Exclusive,C,230,1987,Zeynep Arı
+D036,Deniz Elektrik,IST15,İstanbul,Exclusive,C,160,2004,Burak Tan
+D037,Ege Elektrik,IST16,İstanbul,Exclusive,B,310,2013,Burak Tan
+D038,Uslu Ticaret,IST16,İstanbul,Exclusive,B,400,2020,Ayşe Kara
+D039,Anadolu Ticaret,IST17,İstanbul,Multi-brand,B,410,2022,Ayşe Kara
+D040,Lale Elektrik & Oğulları,IST17,İstanbul,Exclusive,B,440,1985,Mehmet Öz
+D041,Gümüş Elektronik,IST18,İstanbul,Exclusive,A,1330,1997,Mehmet Öz
+D042,Ekin Mağazacılık,IST19,İstanbul,Multi-brand,A,840,1988,Zeynep Arı
+D043,Koç Kardeşler Elektrik & Oğulları,IST20,İstanbul,Multi-brand,A,840,1992,Burak Tan
+D044,Gümüş Dayanıklı Tüketim,ANK01,Ankara,Multi-brand,B,480,2007,Elif Sezer
+D045,Şahin Home Store,ANK01,Ankara,Multi-brand,B,310,1998,Can Yücel
+D046,Toprak Dayanıklı Tüketim,ANK01,Ankara,Multi-brand,A,1260,2013,Elif Sezer
+D047,Koç Kardeşler Ev Aletleri,ANK01,Ankara,Multi-brand,C,260,2019,Can Yücel
+D048,Bayram Ticaret,ANK02,Ankara,Exclusive,B,550,1989,Can Yücel
+D049,Duman Elektrik,ANK02,Ankara,Exclusive,A,850,1985,Elif Sezer
+D050,Akyol Ticaret,ANK02,Ankara,Exclusive,B,580,2008,Can Yücel
+D051,Yıldız Elektronik,ANK02,Ankara,Multi-brand,B,360,1993,Elif Sezer
+D052,Kurt Home Store,ANK03,Ankara,Multi-brand,B,360,2002,Elif Sezer
+D053,Sönmez Dayanıklı Tüketim,ANK03,Ankara,Multi-brand,A,1070,2022,Can Yücel
+D054,Çınar Ev Aletleri,ANK03,Ankara,Multi-brand,C,160,2013,Elif Sezer
+D055,Duman Ev Aletleri,ANK04,Ankara,Exclusive,B,480,1995,Can Yücel
+D056,Başkent Ev Aletleri,ANK04,Ankara,Multi-brand,B,410,1987,Elif Sezer
+D057,Sedef Elektrik,ANK04,Ankara,Exclusive,A,750,1986,Can Yücel
+D058,Er Ev Aletleri,ANK05,Ankara,Exclusive,C,200,1988,Elif Sezer
+D059,Ufuk Mağazacılık,ANK05,Ankara,Multi-brand,A,1140,1994,Can Yücel
+D060,Marmara Elektrik,ANK06,Ankara,Multi-brand,A,1240,1990,Can Yücel
+D061,Çelik Ev Aletleri,ANK06,Ankara,Exclusive,C,160,1990,Elif Sezer
+D062,Marmara Elektrik & Oğulları,ANK07,Ankara,Exclusive,A,1350,1990,Elif Sezer
+D063,Ufuk Elektrik,ANK07,Ankara,Multi-brand,C,130,1994,Can Yücel
+D064,Anadolu Mağazacılık,ANK08,Ankara,Multi-brand,A,1070,2004,Can Yücel
+D065,Ilgaz Mağazacılık,ANK09,Ankara,Multi-brand,A,1190,1987,Elif Sezer
+D066,Yıldız Home Store,IZM01,İzmir,Exclusive,C,200,2022,Selin Ova
+D067,Çelik Elektrik & Oğulları,IZM01,İzmir,Exclusive,A,1480,2006,Deniz Akar
+D068,Başkent Elektrik,IZM02,İzmir,Exclusive,B,380,1992,Deniz Akar
+D069,Marmara Mağazacılık,IZM02,İzmir,Exclusive,B,560,1993,Selin Ova
+D070,Sönmez Elektronik,IZM03,İzmir,Multi-brand,B,530,2003,Selin Ova
+D071,Öztürk Ticaret,IZM03,İzmir,Exclusive,B,390,2010,Deniz Akar
+D072,Öztürk Home Store,IZM04,İzmir,Exclusive,A,1140,1988,Deniz Akar
+D073,Özdemir Dayanıklı Tüketim,IZM05,İzmir,Exclusive,B,400,1997,Selin Ova
+D074,Tekin Dayanıklı Tüketim,IZM06,İzmir,Multi-brand,A,1200,2023,Deniz Akar
+D075,Gök Home Store,IZM07,İzmir,Exclusive,B,580,2007,Selin Ova
+D076,Erdem Dayanıklı Tüketim,IZM08,İzmir,Multi-brand,C,190,2009,Deniz Akar
+D077,Kurt Elektrik & Oğulları,BUR01,Bursa,Exclusive,C,130,1986,Murat Ulu
+D078,Er Elektronik,BUR01,Bursa,Exclusive,C,220,1985,Murat Ulu
+D079,Altın Elektrik & Oğulları,BUR01,Bursa,Exclusive,A,830,1996,Murat Ulu
+D080,Çınar Elektrik & Oğulları,BUR01,Bursa,Exclusive,C,250,2023,Murat Ulu
+D081,Bayram Elektrik & Oğulları,BUR02,Bursa,Exclusive,B,360,2014,Murat Ulu
+D082,Bulut Elektrik,BUR02,Bursa,Exclusive,C,180,2018,Murat Ulu
+D083,Tuna Elektronik,BUR02,Bursa,Multi-brand,B,370,1992,Murat Ulu
+D084,Demir Elektrik & Oğulları,BUR03,Bursa,Multi-brand,A,700,1996,Murat Ulu
+D085,Marmara Ev Aletleri,BUR03,Bursa,Exclusive,C,160,1988,Murat Ulu
+D086,Ünlü Mağazacılık,BUR04,Bursa,Multi-brand,B,460,1987,Murat Ulu
+D087,Tekin Elektronik,BUR05,Bursa,Exclusive,C,200,2018,Murat Ulu
+D088,Yıldız Dayanıklı Tüketim,ANT01,Antalya,Multi-brand,B,430,1992,Ece Durmaz
+D089,Ege Elektrik & Oğulları,ANT01,Antalya,Exclusive,C,160,2020,Ece Durmaz
+D090,Polat Elektronik,ANT02,Antalya,Exclusive,B,550,2014,Ece Durmaz
+D091,Kervan Elektrik & Oğulları,ANT02,Antalya,Multi-brand,C,230,1991,Ece Durmaz
+D092,Yalçın Ev Aletleri,ANT03,Antalya,Exclusive,B,350,2017,Ece Durmaz
+D093,Saray Dayanıklı Tüketim,ANT04,Antalya,Exclusive,C,230,2017,Ece Durmaz
+D094,Er Dayanıklı Tüketim,ANT05,Antalya,Exclusive,B,500,2016,Ece Durmaz
+D095,Karaca Elektronik,ANT06,Antalya,Exclusive,B,440,2004,Ece Durmaz
+D096,Pınar Ticaret,KON01,Konya,Multi-brand,C,170,2002,Hakan Bilge
+D097,Tekin Ticaret,KON01,Konya,Exclusive,C,190,2020,Hakan Bilge
+D098,Deniz Dayanıklı Tüketim,KON01,Konya,Multi-brand,A,1160,2016,Hakan Bilge
+D099,Sedef Elektrik & Oğulları,KON02,Konya,Exclusive,B,570,2020,Hakan Bilge
+D100,Akdeniz Mağazacılık,KON03,Konya,Exclusive,A,1450,1999,Hakan Bilge
+D101,Sedef Dayanıklı Tüketim,KON04,Konya,Multi-brand,B,540,1986,Hakan Bilge
+D102,Çelik Elektrik,KON05,Konya,Multi-brand,C,290,2004,Hakan Bilge
+D103,Ekin Ev Aletleri,ADA01,Adana,Exclusive,A,620,2002,Gizem Kurtuluş
+D104,Bulut Ticaret,ADA01,Adana,Exclusive,B,340,2013,Gizem Kurtuluş
+D105,Ünlü Dayanıklı Tüketim,ADA01,Adana,Exclusive,B,580,2010,Gizem Kurtuluş
+D106,Duman Elektrik & Oğulları,ADA02,Adana,Exclusive,A,920,2007,Gizem Kurtuluş
+D107,Sedef Beyaz Eşya,ADA02,Adana,Exclusive,B,390,2001,Gizem Kurtuluş
+D108,Işık Ticaret,ADA03,Adana,Exclusive,A,730,1999,Gizem Kurtuluş
+D109,Pınar Dayanıklı Tüketim,ADA03,Adana,Exclusive,A,860,2020,Gizem Kurtuluş
+D110,Ateş Ev Aletleri,ADA04,Adana,Exclusive,C,290,1992,Gizem Kurtuluş
+D111,Çınar Ticaret,ADA05,Adana,Exclusive,B,430,1988,Gizem Kurtuluş
+D112,Erdem Elektrik & Oğulları,GAZ01,Gaziantep,Exclusive,A,1230,1985,Okan Şimşek
+D113,Başkent Elektrik & Oğulları,GAZ01,Gaziantep,Exclusive,B,320,2004,Okan Şimşek
+D114,Bayram Beyaz Eşya,GAZ01,Gaziantep,Exclusive,B,420,2016,Okan Şimşek
+D115,Toprak Elektrik & Oğulları,GAZ01,Gaziantep,Multi-brand,B,400,2021,Okan Şimşek
+D116,Polat Dayanıklı Tüketim,GAZ02,Gaziantep,Exclusive,A,1420,2013,Okan Şimşek
+D117,Ateş Elektrik & Oğulları,GAZ02,Gaziantep,Multi-brand,B,500,1993,Okan Şimşek
+D118,Çelik Beyaz Eşya,GAZ02,Gaziantep,Exclusive,A,840,2013,Okan Şimşek
+D119,Gümüş Ticaret,GAZ03,Gaziantep,Exclusive,C,160,1990,Okan Şimşek
+D120,Kervan Elektrik,GAZ04,Gaziantep,Exclusive,C,160,2004,Okan Şimşek

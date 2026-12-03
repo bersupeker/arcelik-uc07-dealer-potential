@@ -1,0 +1,47 @@
+== Filters change the KPIs
+  PASS  #f-province = Ankara changes KPIs
+  PASS  #f-district = IST12 changes KPIs
+  PASS  #f-segment = S2 changes KPIs
+  PASS  #f-type = Multi-brand changes KPIs
+  PASS  #f-tier = C changes KPIs
+  PASS  #f-brand = Beko changes KPIs
+  PASS  #f-cat = Air conditioner changes KPIs
+  PASS  #f-from = 18 changes KPIs
+  PASS  #f-to = 20 changes KPIs
+  PASS  #f-flag = mover changes KPIs
+  PASS  #f-flag = disagree changes KPIs
+  PASS  Reset restores defaults
+  PASS  new KPI cards (target vs model potential, disagree) present
+  PASS  Overview best-dealer strip shows EMPEROR
+  PASS  Needs-attention list has model vs rule columns
+== Pages render + screenshots
+  PASS  Segments page: 5 segment cards
+  PASS  elbow + silhouette charts drawn
+  PASS  gap-% strip chart shows all 120 dealers
+  PASS  clicking a segment card sets the segment filter
+  PASS  Model page labelled held-out
+  PASS  model vs 2 baselines table
+  PASS  predicted-vs-actual shows the 24 test dealers
+  PASS  PD charts + cost curve drawn
+  PASS  top-10 misses table
+  PASS  fairness toggle switches model ↔ phase 1 rule view
+  PASS  model potential vs target scatter
+== Dealer table
+  PASS  default sort (actual desc, last 12 months): first row = 'EMPEROR Sarp Sergin Ünal D029'
+  PASS  full 24 months, sorted by actual: EMPEROR first
+  PASS  dealer table has the new model columns
+  PASS  sort by gap % works (descending)
+  PASS  second click reverses sort (ascending)
+  PASS  search 'kadıköy' returns 2 dealers
+  PASS  search by segment name works
+  PASS  search 'EMPEROR' returns 1 dealer
+== Click-through (EMPEROR)
+  PASS  detail opens with EMPEROR name
+  PASS  EMPEROR: no flags, and shown above model potential
+  PASS  detail charts (incl. potential line) rendered
+  PASS  segment profile + peers within segment shown
+  PASS  Escape closes detail
+  PASS  over-targeted (model) dealer shows reason text
+  PASS  no console errors (0)
+
+41/41 checks passed

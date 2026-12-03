@@ -1,0 +1,63 @@
+﻿district_id,province,district,region,population,households,avg_household_size,income_index,new_housing_units_12m,rival_stores,urban_flag
+IST01,İstanbul,Esenyurt,TR1 İstanbul,969870,332381,2.92,120,7597,31,1
+IST02,İstanbul,Küçükçekmece,TR1 İstanbul,791880,288195,2.75,111,3033,86,1
+IST03,İstanbul,Pendik,TR1 İstanbul,726270,233987,3.1,142,7027,9,1
+IST04,İstanbul,Ümraniye,TR1 İstanbul,726610,234737,3.1,124,2625,67,1
+IST05,İstanbul,Bağcılar,TR1 İstanbul,737990,188421,3.92,86,1929,31,1
+IST06,İstanbul,Bahçelievler,TR1 İstanbul,577930,190153,3.04,124,1331,58,1
+IST07,İstanbul,Sultangazi,TR1 İstanbul,525210,136804,3.84,96,1289,18,1
+IST08,İstanbul,Üsküdar,TR1 İstanbul,515150,214452,2.4,201,497,67,1
+IST09,İstanbul,Maltepe,TR1 İstanbul,505540,207254,2.44,168,1283,55,1
+IST10,İstanbul,Başakşehir,TR1 İstanbul,495100,162464,3.05,120,4518,26,1
+IST11,İstanbul,Gaziosmanpaşa,TR1 İstanbul,481710,127220,3.79,88,1109,15,1
+IST12,İstanbul,Kadıköy,TR1 İstanbul,480060,187942,2.55,188,1204,42,1
+IST13,İstanbul,Kartal,TR1 İstanbul,487990,178580,2.73,111,1761,65,1
+IST14,İstanbul,Kağıthane,TR1 İstanbul,454140,168806,2.69,117,1673,67,1
+IST15,İstanbul,Esenler,TR1 İstanbul,445360,115232,3.86,95,1115,14,1
+IST16,İstanbul,Ataşehir,TR1 İstanbul,424010,162462,2.61,184,1044,48,1
+IST17,İstanbul,Beylikdüzü,TR1 İstanbul,406520,136625,2.98,151,4241,8,1
+IST18,İstanbul,Sarıyer,TR1 İstanbul,343710,115402,2.98,177,1023,20,1
+IST19,İstanbul,Şişli,TR1 İstanbul,259590,97517,2.66,139,780,27,1
+IST20,İstanbul,Beşiktaş,TR1 İstanbul,173780,71390,2.43,163,459,17,1
+ANK01,Ankara,Keçiören,TR5 Batı Anadolu,929070,339697,2.73,115,2867,115,1
+ANK02,Ankara,Çankaya,TR5 Batı Anadolu,896140,330701,2.71,181,2846,68,1
+ANK03,Ankara,Yenimahalle,TR5 Batı Anadolu,702880,254770,2.76,111,2092,80,1
+ANK04,Ankara,Mamak,TR5 Batı Anadolu,684340,186189,3.68,71,2117,21,1
+ANK05,Ankara,Etimesgut,TR5 Batı Anadolu,612230,186496,3.28,116,3295,16,1
+ANK06,Ankara,Sincan,TR5 Batı Anadolu,581200,170952,3.4,91,1102,23,1
+ANK07,Ankara,Altındağ,TR5 Batı Anadolu,389200,108231,3.6,82,1076,15,1
+ANK08,Ankara,Pursaklar,TR5 Batı Anadolu,164710,54401,3.03,125,1432,3,1
+ANK09,Ankara,Gölbaşı,TR5 Batı Anadolu,153690,44735,3.44,125,1073,3,1
+IZM01,İzmir,Buca,TR3 Ege,507000,208530,2.43,114,1751,73,1
+IZM02,İzmir,Karabağlar,TR3 Ege,481750,141102,3.41,120,1460,41,1
+IZM03,İzmir,Bornova,TR3 Ege,444270,185112,2.4,180,1500,47,1
+IZM04,İzmir,Karşıyaka,TR3 Ege,346090,144204,2.4,149,1293,43,1
+IZM05,İzmir,Konak,TR3 Ege,326540,115252,2.83,116,1204,48,1
+IZM06,İzmir,Bayraklı,TR3 Ege,292030,95076,3.07,110,2224,11,1
+IZM07,İzmir,Çiğli,TR3 Ege,208520,74113,2.81,108,1843,8,1
+IZM08,İzmir,Menemen,TR3 Ege,184680,56119,3.29,83,478,5,0
+BUR01,Bursa,Osmangazi,TR4 Doğu Marmara,890360,318097,2.8,96,2175,122,1
+BUR02,Bursa,Yıldırım,TR4 Doğu Marmara,663000,186545,3.55,72,2374,21,1
+BUR03,Bursa,Nilüfer,TR4 Doğu Marmara,486850,198799,2.45,164,1373,30,1
+BUR04,Bursa,İnegöl,TR4 Doğu Marmara,298470,84128,3.55,80,650,10,0
+BUR05,Bursa,Gemlik,TR4 Doğu Marmara,122530,32578,3.76,69,99,3,0
+ANT01,Antalya,Kepez,TR6 Akdeniz,597990,175262,3.41,141,4973,17,1
+ANT02,Antalya,Muratpaşa,TR6 Akdeniz,502390,172139,2.92,176,1038,18,1
+ANT03,Antalya,Alanya,TR6 Akdeniz,342780,128472,2.67,93,1450,48,1
+ANT04,Antalya,Manavgat,TR6 Akdeniz,251320,75985,3.31,86,677,7,0
+ANT05,Antalya,Konyaaltı,TR6 Akdeniz,204970,65816,3.11,138,1698,6,1
+ANT06,Antalya,Serik,TR6 Akdeniz,132780,43216,3.07,65,361,3,0
+KON01,Konya,Selçuklu,TR5 Batı Anadolu,707200,212525,3.33,118,5143,19,1
+KON02,Konya,Karatay,TR5 Batı Anadolu,360900,88648,4.07,91,908,10,1
+KON03,Konya,Meram,TR5 Batı Anadolu,349390,120960,2.89,88,1011,34,1
+KON04,Konya,Ereğli,TR5 Batı Anadolu,146080,38066,3.84,58,202,4,0
+KON05,Konya,Akşehir,TR5 Batı Anadolu,96360,30353,3.17,55,151,3,0
+ADA01,Adana,Seyhan,TR6 Akdeniz,769130,249676,3.08,110,1993,104,1
+ADA02,Adana,Yüreğir,TR6 Akdeniz,403580,102579,3.93,84,1815,14,1
+ADA03,Adana,Çukurova,TR6 Akdeniz,411760,151667,2.71,145,1121,39,1
+ADA04,Adana,Sarıçam,TR6 Akdeniz,197250,56228,3.51,103,1066,5,1
+ADA05,Adana,Ceyhan,TR6 Akdeniz,164150,51553,3.18,72,510,7,0
+GAZ01,Gaziantep,Şahinbey,TRC Güneydoğu Anadolu,973140,237308,4.1,68,2271,31,1
+GAZ02,Gaziantep,Şehitkamil,TRC Güneydoğu Anadolu,812140,248907,3.26,121,5836,16,1
+GAZ03,Gaziantep,Nizip,TRC Güneydoğu Anadolu,153020,44456,3.44,65,388,6,0
+GAZ04,Gaziantep,İslahiye,TRC Güneydoğu Anadolu,70460,20663,3.41,74,128,2,0

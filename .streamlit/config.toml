@@ -1,0 +1,7 @@
+[theme]
+# PANTONE 13-2120 TN "Cotton Candy" (screen value #FFA9D6) + deeper rose for readable accents
+base = "light"
+primaryColor = "#C2366F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFF5FA"
+textColor = "#2E1A28"

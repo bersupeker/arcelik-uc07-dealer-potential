@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealer Potential & Fair Targets</title>
+<style>
+:root{
+  --red:#8B1A1A; --red-d:#6B0F14; --tint:#F3E3E3;
+  --brand:#8b1a1a; --brand-d:#6b0f14; --on-brand:#fffffe;   /* brand fill + text on it (themes override) */
+  --bg:#FFFFFF; --canvas:#F2F2F4; --border:#D9DADD; --text2:#6E6E73; --text:#1D1D1F; --grid:#E5E5EA;
+  --gray:#8E8E93; --amber:#C7861A; --wine:#4A0D12;
+  --radius:8px; --shadow:0 1px 2px rgba(29,29,31,.06),0 2px 8px rgba(29,29,31,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--canvas);color:var(--text);font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* header + tabs */
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+.topbar{display:flex;align-items:center;gap:16px;padding:0 20px;height:50px;max-width:1500px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand .mark{height:28px;padding:0 10px;border-radius:6px;background:var(--brand);display:grid;place-items:center;color:var(--on-brand);font-weight:700;font-size:14px;letter-spacing:-.01em}
+.brand b{font-size:14px;font-weight:650;letter-spacing:-.01em}
+.brand span{color:var(--text2);font-size:12px}
+nav.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--text2);font-weight:550;white-space:nowrap}
+nav.tabs button:hover{background:var(--canvas);color:var(--text)}
+nav.tabs button.active{background:var(--brand);color:var(--on-brand)}
+nav.tabs button.active:hover{background:var(--brand-d)}
+nav.tabs button .new{font-size:9.5px;font-weight:700;letter-spacing:.04em;margin-left:4px;opacity:.8}
+
+/* filter bar */
+.filters{border-top:1px solid var(--grid);background:var(--bg)}
+.filters .inner{max-width:1500px;margin:0 auto;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:2px;min-width:0}
+.f label{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2);font-weight:600}
+.f select{height:30px;border:1px solid var(--border);border-radius:6px;background:var(--bg);padding:0 24px 0 8px;max-width:160px;cursor:pointer;
+  appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(135deg,var(--text2) 50%,transparent 50%);
+  background-position:calc(100% - 13px) 13px,calc(100% - 9px) 13px;background-size:4px 4px;background-repeat:no-repeat}
+.f select:focus,.search:focus{outline:2px solid var(--tint);border-color:var(--red)}
+.f select.set{border-color:var(--red);background-color:var(--tint)}
+.btn{height:30px;border:1px solid var(--red);background:var(--bg);color:var(--red);border-radius:6px;padding:0 12px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--brand);color:var(--on-brand)}
+.btn.on{background:var(--brand);color:var(--on-brand)}
+.seg-toggle{display:inline-flex;border:1px solid var(--red);border-radius:6px;overflow:hidden}
+.seg-toggle button{border:0;background:var(--bg);color:var(--red);padding:5px 12px;cursor:pointer;font-weight:600}
+.seg-toggle button.on{background:var(--brand);color:var(--on-brand)}
+.selinfo{margin-left:auto;color:var(--text2);font-size:12px;align-self:center}
+
+/* page */
+main{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+.page{display:none}.page.active{display:block}
+.ptitle{margin:0;font-size:20px;font-weight:650;letter-spacing:-.015em}
+.howto{margin:2px 0 14px;color:var(--text2)}
+.howto b{color:var(--text);font-weight:600}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g32{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.g11{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+td.wrap{white-space:normal;min-width:150px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;min-width:0}
+.card h3{margin:0;font-size:13.5px;font-weight:650}
+.card .sub{margin:1px 0 10px;color:var(--text2);font-size:12px}
+.mt{margin-top:14px}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--text2)}
+.heldout{display:inline-block;background:var(--tint);color:var(--red);border:1px solid #E3C4C4;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px}
+@media (max-width:1100px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g32,.g2,.g11,.g3{grid-template-columns:1fr}}
+@media (max-width:640px){.g4,.g5{grid-template-columns:1fr}main{padding:12px 16px}.filters .inner,.topbar{padding-left:16px;padding-right:16px}}
+
+/* KPI */
+.kpi .lbl{color:var(--text2);font-size:12px;font-weight:550}
+.kpi .val{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:4px 0 2px;white-space:nowrap}
+.kpi .val small{font-size:12px;color:var(--text2);font-weight:550;letter-spacing:0;margin-left:6px}
+.kpi .delta{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .delta .up,.kpi .delta .dn{font-weight:650;color:var(--text)}
+.kpi .delta .bad{color:var(--red)}
+.kpi .formula{margin-top:6px;display:block}
+.kpi.new{border-top:3px solid var(--brand)}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--text2);font-size:12px;margin-bottom:6px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.legend i.dot{width:9px;height:9px;border-radius:50%}
+.legend i.box{width:10px;height:10px;border-radius:2px}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--gray) 0 4px,transparent 4px 7px)!important}
+.legend i.dots{background:repeating-linear-gradient(90deg,var(--wine) 0 2px,transparent 2px 4px)!important}
+
+/* charts */
+.chart{width:100%;position:relative}
+.chart svg{display:block;overflow:visible}
+.chart text{font-size:11px;fill:var(--text2)}
+.scrollbox{max-height:1150px;overflow-y:auto;border-top:1px solid var(--grid)}
+#tip{position:fixed;z-index:100;pointer-events:none;background:var(--text);color:#fff;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none;max-width:300px}
+#tip b{font-weight:650}
+#tip .m{color:#C7C7CC}
+
+/* tables */
+.tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;background:var(--bg)}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{position:sticky;top:0;background:#FAFAFB;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--text2);font-weight:650;z-index:1}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--text)}
+th.sorted{color:var(--red)}
+th .arr{font-size:9px;margin-left:3px}
+td.r,th.r{text-align:right}
+tbody tr:hover{background:var(--tint)}
+tr.click{cursor:pointer}
+tr.emph td{font-weight:600}
+tr.me td{background:var(--tint);font-weight:600}
+td.best{font-weight:700;color:var(--red)}
+.tbl-wrap.tall{max-height:560px}
+.search{height:32px;border:1px solid var(--border);border-radius:6px;padding:0 10px;width:280px;max-width:100%}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.toolbar .count{color:var(--text2)}
+
+/* badges */
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;margin:1px 3px 1px 0;white-space:nowrap;border:1px solid transparent}
+.b-over{background:var(--brand);color:var(--on-brand)}
+.b-under{background:var(--amber);color:#fff}
+.b-over.b-rule{background:#fff;color:var(--red);border-color:var(--red)}
+.b-under.b-rule{background:#fff;color:#9A6512;border-color:var(--amber)}
+.b-chronic{background:var(--wine);color:#fff}
+.b-underpen{background:#fff;color:var(--text);border-color:var(--gray)}
+.b-outperf{background:var(--tint);color:var(--red);border-color:#E3C4C4}
+.b-ok{background:var(--canvas);color:var(--text2)}
+.agree{font-weight:700}.agree.y{color:var(--text)}.agree.n{color:var(--red)}
+.muted{color:var(--text2)}
+.pass{color:var(--text);font-weight:700}.fail{color:var(--red);font-weight:700}
+
+/* best dealer strip */
+.star{display:flex;align-items:center;gap:18px;flex-wrap:wrap;cursor:pointer;border-left:4px solid var(--brand)}
+.star:hover{background:var(--tint)}
+.star .crown{width:38px;height:38px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:18px;flex:none}
+.star .who{min-width:220px}
+.star .who small{display:block;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:650}
+.star .who b{font-size:17px;letter-spacing:-.01em}
+.star .st{display:flex;gap:22px;flex-wrap:wrap}
+.star .st span{display:block;color:var(--text2);font-size:11px}
+.star .st b{font-size:15px}
+.star .go{margin-left:auto;color:var(--red);font-weight:600}
+/* ranked list */
+.rank td:first-child{color:var(--text2);width:26px}
+.gap-pos{color:var(--red);font-weight:600}
+.gap-neg{color:#9A6512;font-weight:600}
+
+/* segment cards */
+.segcard{cursor:pointer;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--gray)}
+.segcard:hover{background:#FCFAFA}
+.segcard.sel{outline:2px solid var(--red)}
+.segcard .sid{font-size:11px;color:var(--text2);font-weight:700;letter-spacing:.04em}
+.segcard h3{font-size:14.5px}
+.segcard dl{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:4px 0 0;font-size:12px}
+.segcard dt{color:var(--text2)}.segcard dd{margin:0;text-align:right;font-weight:600}
+.segcard .act{margin-top:auto;padding-top:8px;border-top:1px solid var(--grid);font-size:12px}
+.segcard .act b{color:var(--red)}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(29,29,31,.42);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+#modal.open{display:flex}
+.dlg{background:var(--canvas);border-radius:12px;width:min(1180px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.dlg-head{background:var(--bg);padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:16px;align-items:flex-start}
+.dlg-head h2{margin:0;font-size:19px;letter-spacing:-.015em}
+.dlg-head .meta{color:var(--text2);margin-top:2px}
+.dlg-head .x{margin-left:auto;border:0;background:var(--canvas);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;color:var(--text2)}
+.dlg-head .x:hover{background:var(--tint);color:var(--red)}
+.dlg-body{padding:16px 20px 20px}
+.reasons{margin:0;padding:0;list-style:none}
+.reasons li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--grid)}
+.reasons li:last-child{border-bottom:0}
+.mini{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.mini div{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.mini span{display:block;color:var(--text2);font-size:11px}
+.mini b{font-size:15px;font-weight:650}
+@media (max-width:1000px){.mini{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* methodology */
+.meth h4{margin:16px 0 6px;font-size:13px}
+.meth h4:first-child{margin-top:0}
+.meth p,.meth li{color:var(--text);max-width:80ch}
+.meth ul{padding-left:18px;margin:4px 0}
+.meth code,.eq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:var(--canvas);border:1px solid var(--grid);border-radius:4px;padding:1px 5px}
+.eq{display:block;padding:6px 10px;margin:4px 0 8px;white-space:pre-wrap}
+.empty{padding:30px;text-align:center;color:var(--text2)}
+footer{max-width:1500px;margin:0 auto;padding:0 20px 24px;color:var(--text2);font-size:11.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand"><div class="mark">Arçelik</div><div><b>Dealer Potential &amp; Fair Targets</b><br><span>Use case 07 · phase 2: model potential + segments · dummy data</span></div></div>
+    <nav class="tabs" id="tabs">
+      <button data-page="overview" class="active">Overview</button>
+      <button data-page="catchment">Catchment</button>
+      <button data-page="fairness">Target fairness</button>
+      <button data-page="segments">Segments<span class="new">NEW</span></button>
+      <button data-page="model">Model<span class="new">NEW</span></button>
+      <button data-page="dealers">Dealers</button>
+      <button data-page="method">Methodology</button>
+    </nav>
+  </div>
+  <div class="filters"><div class="inner" id="filterbar">
+    <div class="f"><label for="f-province">Province</label><select id="f-province"></select></div>
+    <div class="f"><label for="f-district">District</label><select id="f-district"></select></div>
+    <div class="f"><label for="f-segment">Segment</label><select id="f-segment"></select></div>
+    <div class="f"><label for="f-type">Dealer type</label><select id="f-type"></select></div>
+    <div class="f"><label for="f-tier">Tier</label><select id="f-tier"></select></div>
+    <div class="f"><label for="f-brand">Brand</label><select id="f-brand"></select></div>
+    <div class="f"><label for="f-cat">Category</label><select id="f-cat"></select></div>
+    <div class="f"><label for="f-from">From</label><select id="f-from"></select></div>
+    <div class="f"><label for="f-to">To</label><select id="f-to"></select></div>
+    <div class="f"><label for="f-flag">Flag</label><select id="f-flag"></select></div>
+    <button class="btn" id="reset" type="button">Reset filters</button>
+    <div class="selinfo" id="selinfo"></div>
+  </div></div>
+</header>
+
+<main>
+  <!-- 1 OVERVIEW -->
+  <section class="page active" id="page-overview">
+    <h1 class="ptitle">How are we doing?</h1>
+    <p class="howto"><b>How to read this:</b> cards compare the selected period with the previous period of equal length; the list ranks dealers whose target is furthest from the model potential of their catchment, with the model and phase 1 rule flags side by side.</p>
+    <div class="grid g4" id="kpis"></div>
+    <div class="card star mt" id="best-dealer"></div>
+    <div class="grid g11 mt">
+      <div class="card">
+        <h3>Monthly actual vs target vs model potential</h3>
+        <p class="sub">Selected period · bars show attainment % on the right axis</p>
+        <div class="legend"><span><i style="background:#8B1A1A"></i>Actual</span><span><i class="dash"></i>Target</span><span><i class="dots"></i>Model potential</span><span><i class="box" style="background:#F3E3E3;border:1px solid #E3C4C4"></i>Attainment % (right axis)</span></div>
+        <div class="chart" id="ch-trend"></div>
+      </div>
+      <div class="card">
+        <h3>Needs attention</h3>
+        <p class="sub">Top 10 by |target − model potential| · click a row for detail</p>
+        <div class="tbl-wrap"><table class="rank" id="tbl-attn"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 CATCHMENT -->
+  <section class="page" id="page-catchment">
+    <h1 class="ptitle">Catchment &amp; potential (phase 1 view)</h1>
+    <p class="howto"><b>How to read this:</b> dots above the diagonal are dealers asked for more than their area can support by the phase 1 potential index; the model view of the same question is on <b>Target fairness</b>.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Sales per household by province</h3>
+        <p class="sub"><span class="formula">Σ actual ÷ Σ catchment households</span> · marker = median dealer in province</p>
+        <div class="legend"><span><i class="box" style="background:#8B1A1A"></i>Province sales per household</span><span><i style="background:#1D1D1F;height:3px"></i>Median dealer in province</span></div>
+        <div class="chart" id="ch-prov"></div>
+      </div>
+      <div class="card">
+        <h3>Phase 1 potential index vs actual target</h3>
+        <p class="sub">Each dot is a dealer · line = national fair line <span class="formula">target = (Σ target ÷ Σ PI) × PI</span></p>
+        <div class="legend" id="lg-scatter"></div>
+        <div class="chart" id="ch-scatter"></div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>District indicators</h3>
+      <p class="sub">TÜİK-style district structure (population approximate) · income index modelled on SEGE · click headers to sort</p>
+      <div class="tbl-wrap tall"><table id="tbl-district"></table></div>
+    </div>
+  </section>
+
+  <!-- 3 FAIRNESS -->
+  <section class="page" id="page-fairness">
+    <h1 class="ptitle">Target fairness</h1>
+    <p class="howto"><b>How to read this:</b> bars right of the upper line are asked for more than their catchment supports, bars left of the lower line for less; the model view uses the cost-based band, the rule view the phase 1 thresholds.</p>
+    <div class="toolbar"><span class="seg-toggle" id="fair-toggle"><button data-v="model" class="on" id="view-model">Model view</button><button data-v="rule" id="view-rule">Phase 1 rule view</button></span><span class="muted" id="fair-note"></span></div>
+    <div class="grid g32">
+      <div class="card">
+        <h3 id="rank-title">Target ÷ model potential by dealer</h3>
+        <p class="sub" id="rank-sub"></p>
+        <div class="legend" id="lg-rank"></div>
+        <div class="chart" id="ch-rank-axis"></div>
+        <div class="scrollbox"><div class="chart" id="ch-rank"></div></div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Model potential vs actual target</h3>
+          <p class="sub">Each dot is a dealer (selected period) · diagonal = fair (target = potential) · dashed = cost-based band</p>
+          <div class="legend" id="lg-fscatter"></div>
+          <div class="chart" id="ch-fscatter"></div>
+        </div>
+        <div class="card mt">
+          <h3>Flags by province</h3>
+          <p class="sub">M = model flag, R = phase 1 rule flag · hover a header for the full name</p>
+          <div class="tbl-wrap"><table id="tbl-flag-prov"></table></div>
+        </div>
+        <div class="card mt">
+          <h3>Flags by segment</h3>
+          <p class="sub">Catchment-based peer groups (Segments page)</p>
+          <div class="tbl-wrap"><table id="tbl-flag-seg"></table></div>
+        </div>
+        <div class="card mt">
+          <h3>Flags by tier</h3>
+          <p class="sub">Tier A ≥ 600 m², B 300–599 m², C &lt; 300 m²</p>
+          <div class="tbl-wrap"><table id="tbl-flag-tier"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 SEGMENTS -->
+  <section class="page" id="page-segments">
+    <h1 class="ptitle">Segments: catchment peer groups</h1>
+    <p class="howto"><b>How to read this:</b> each card is a group of dealers with similar catchments (found by k-means clustering, no sales used); compare dealers within a segment and use the action line as the default playbook. Click a card to filter.</p>
+    <div class="grid g5" id="seg-cards"></div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <h3>Gap % by segment</h3>
+        <p class="sub">Each dot is a dealer: target ÷ model potential − 1 (selected period) · tick = segment median · dashed = cost-based band</p>
+        <div class="chart" id="ch-seggap"></div>
+      </div>
+      <div class="card">
+        <h3>Segment profiles</h3>
+        <p class="sub">Average catchment per segment (features used for clustering, before standardising)</p>
+        <div class="tbl-wrap"><table id="tbl-segprof"></table></div>
+      </div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <h3>Elbow: inertia by number of segments</h3>
+        <p class="sub">Within-segment spread; the bend shows where extra segments stop paying off</p>
+        <div class="chart" id="ch-elbow"></div>
+      </div>
+      <div class="card">
+        <h3>Silhouette by number of segments</h3>
+        <p class="sub">How well separated the segments are (higher is better)</p>
+        <div class="chart" id="ch-sil"></div>
+      </div>
+    </div>
+    <div class="card mt"><h3>Why this number of segments</h3><p id="k-reason" style="margin:6px 0 0"></p></div>
+  </section>
+
+  <!-- 5 MODEL -->
+  <section class="page" id="page-model">
+    <h1 class="ptitle">Model potential: how good is it?</h1>
+    <p class="howto"><b>How to read this:</b> everything on this page is the one-time evaluation on <b>held-out data (the last 6 months, for 24 dealers the model never saw)</b>; filters do not apply here.</p>
+    <div class="card">
+      <h3>Model vs baselines <span class="heldout">held-out: last 6 months, unseen dealers</span></h3>
+      <p class="sub" id="model-sub"></p>
+      <div class="tbl-wrap"><table id="tbl-metrics"></table></div>
+      <p class="muted" id="model-verdict" style="margin:8px 0 0"></p>
+    </div>
+    <div class="grid g3 mt">
+      <div class="card">
+        <h3>Predicted vs actual <span class="heldout">held-out</span></h3>
+        <p class="sub">Test dealers' 6-month sales (TRY) · diagonal = perfect · dashed = ±15%</p>
+        <div class="chart" id="ch-pva"></div>
+      </div>
+      <div class="card">
+        <h3>Drivers: permutation importance <span class="heldout">held-out</span></h3>
+        <p class="sub">Increase in error (MAE, log scale) when a feature is shuffled</p>
+        <div class="chart" id="ch-imp"></div>
+      </div>
+      <div class="card">
+        <h3>Flag cost curve</h3>
+        <p class="sub" id="cost-sub"></p>
+        <div class="legend"><span><i style="background:#8B1A1A;height:3px"></i>Total</span><span><i style="background:#8E8E93"></i>Reviews</span><span><i style="background:#4A0D12"></i>Missed over</span><span><i style="background:#C7861A"></i>Missed under</span></div>
+        <div class="chart" id="ch-cost"></div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>How the model sees each driver (partial dependence)</h3>
+      <p class="sub">Average predicted log sales when one feature is changed and everything else is kept as observed</p>
+      <div class="grid g4" id="pd-grid"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <h3>Error by segment <span class="heldout">held-out</span></h3>
+        <p class="sub">Actual ÷ model − 1 (positive = model too low)</p>
+        <div class="chart" id="ch-errseg"></div>
+      </div>
+      <div class="card">
+        <h3>Error by category <span class="heldout">held-out</span></h3>
+        <p class="sub">Actual ÷ model − 1 (positive = model too low)</p>
+        <div class="chart" id="ch-errcat"></div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>Top 10 dealer-level misses <span class="heldout">held-out</span></h3>
+      <p class="sub">Largest |actual ÷ model − 1| over the 6 test months, with the likely reason</p>
+      <div class="tbl-wrap"><table id="tbl-misses"></table></div>
+    </div>
+  </section>
+
+  <!-- 6 DEALERS -->
+  <section class="page" id="page-dealers">
+    <h1 class="ptitle">Dealer table</h1>
+    <p class="howto"><b>How to read this:</b> click a column to sort, type to search, and click a row for the dealer's catchment, segment peers, 24-month trend and flag reasons; ✗ in Agree means model and rule flags differ.</p>
+    <div class="card">
+      <div class="toolbar"><input class="search" id="dealer-search" type="search" placeholder="Search dealer, district, province, segment or ID…"><span class="count" id="dealer-count"></span></div>
+      <div class="tbl-wrap tall"><table id="dealer-table"></table></div>
+    </div>
+  </section>
+
+  <!-- 7 METHODOLOGY -->
+  <section class="page" id="page-method">
+    <h1 class="ptitle">Methodology</h1>
+    <p class="howto"><b>How to read this:</b> every number in the dashboard comes from the formulas and models below; thresholds are constants at the top of the script, model results come from <code>models/metrics.json</code>.</p>
+    <div class="grid g2 meth" id="meth"></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<div id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div id="tip"></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+/* ===================== CONFIGURABLE CONSTANTS ===================== */
+const RULES = {
+  OVER: 1.25,            // Phase 1 rule: target / fair target > OVER
+  UNDER: 0.80,           // Phase 1 rule: target / fair target < UNDER
+  CHRONIC_ATT: 0.85,     // Chronic miss: monthly attainment below this ...
+  CHRONIC_MIN: 3,        // ... in at least this many months ...
+  CHRONIC_WINDOW: 6,     // ... of the last N months of the selected period
+  UNDERPEN: 70,          // Under-penetrated area: segment peer index < UNDERPEN
+  OUTPERF_ATT: 1.15,     // Outperformer on soft target: attainment > this AND rule under-targeted
+  ON_TARGET: 1.00        // "% dealers on target": attainment >= this
+};
+const WEIGHTS = { households: 0.40, income: 0.30, housing: 0.20, rivals_inv: 0.10 };   // phase 1 index (comparison only)
+const DEFAULT_PERIOD = { from: 12, to: 23 };   // month indexes: Nov 2025 – Oct 2026
+const MODEL = DATA.model;
+const BAND = MODEL.band.band;                  // cost-based band, chosen in train_model.py (lowest expected cost)
+/* ================================================================== */
+
+const C = {red:'#8B1A1A', actual:'#8B1A1A', actualD:'#6B0F14', target:'#8E8E93', pot:'#4A0D12', over:'#8B1A1A', under:'#C7861A', chronic:'#4A0D12',
+           ok:'#8E8E93', grid:'#E5E5EA', border:'#D9DADD', text:'#1D1D1F', text2:'#6E6E73', tint:'#F3E3E3', tintB:'#E3C4C4', shade:'#F7F7F8'};
+const SEG_COLORS = ['#8B1A1A', '#C7861A', '#4A0D12', '#8E8E93', '#C26A6A', '#6E6E73'];
+const FLAGS = [
+  {key:'mover', label:'Over-targeted (model)', short:'Over M', cls:'b-over', neg:true},
+  {key:'munder', label:'Under-targeted (model)', short:'Under M', cls:'b-under', neg:false},
+  {key:'over', label:'Over-targeted (rule)', short:'Over R', cls:'b-over b-rule', neg:true},
+  {key:'under', label:'Under-targeted (rule)', short:'Under R', cls:'b-under b-rule', neg:false},
+  {key:'chronic', label:'Chronic miss', short:'Chronic', cls:'b-chronic', neg:true},
+  {key:'underpen', label:'Under-penetrated area', short:'Under-pen.', cls:'b-underpen', neg:true},
+  {key:'outperf', label:'Outperformer on soft target', short:'Outperf.', cls:'b-outperf', neg:false},
+];
+const FLAG = Object.fromEntries(FLAGS.map(f => [f.key, f]));
+const PRIMARY_COLOR = {over:C.over, under:C.under, chronic:C.chronic, ok:C.ok};
+const PRIMARY_LABEL = {over:'Over-targeted', under:'Under-targeted', chronic:'Chronic miss (target fair)', ok:'No targeting flag'};
+
+const D = DATA.dealers, NM = DATA.months.length, NB = DATA.brands.length, NCAT = DATA.cats.length;
+const SEGS = MODEL.segments.segments;
+const SEG = Object.fromEntries(SEGS.map((s, i) => [s.segment_id, Object.assign(s, {color: SEG_COLORS[i % SEG_COLORS.length]})]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mLabel = i => { const [y, m] = DATA.months[i].split('-'); return MON[+m - 1] + ' ' + y.slice(2); };
+const mLong = i => { const [y, m] = DATA.months[i].split('-'); return MON[+m - 1] + ' ' + y; };
+
+/* ---------- formatting (Turkish separators) ---------- */
+const nf = (v, d = 0) => (isFinite(v) ? v : 0).toLocaleString('tr-TR', {minimumFractionDigits: d, maximumFractionDigits: d});
+function fmtTRY(v, short = true) {
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  if (short && a >= 1e9) return '₺' + nf(v / 1e9, 2) + ' Mr';
+  if (short && a >= 1e6) return '₺' + nf(v / 1e6, 1) + ' M';
+  return '₺' + nf(v, 0);
+}
+const fmtPct = (v, d = 1) => isFinite(v) ? nf(v * 100, d) + '%' : '–';
+const fmtSPct = (v, d = 1) => isFinite(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v) * 100, d) + '%' : '–';
+const fmtX = v => isFinite(v) ? nf(v, 2) + '×' : '–';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+
+/* ---------- phase 1 potential index (kept for comparison) ---------- */
+(function potential() {
+  const norm = k => { const v = D.map(d => d[k]), mn = Math.min(...v), mx = Math.max(...v); return v.map(x => (x - mn) / ((mx - mn) || 1)); };
+  const h = norm('hh'), inc = norm('inc'), nh = norm('nh'), rd = norm('rd');
+  D.forEach((d, i) => { d.pi = 100 * (WEIGHTS.households * h[i] + WEIGHTS.income * inc[i] + WEIGHTS.housing * nh[i] + WEIGHTS.rivals_inv * (1 - rd[i])); });
+})();
+const DIST = Object.fromEntries(DATA.districts.map(x => [x.district_id, x]));
+
+/* ---------- state ---------- */
+const DEFAULTS = {province:'', district:'', segment:'', type:'', tier:'', brand:'', cat:'', from:DEFAULT_PERIOD.from, to:DEFAULT_PERIOD.to, flag:''};
+const state = Object.assign({}, DEFAULTS, {page:'overview', fairView:'model'});
+const sorts = {dealer:{key:'A', dir:-1}, district:{key:'population', dir:-1}};
+let search = '', current = null, prev = null, openDealer = null;
+
+/* ---------- metric engine ---------- */
+const serCache = {}, potCache = {};
+function getSeries() {
+  const key = state.brand + '|' + state.cat;
+  if (serCache[key]) return serCache[key];
+  const bi = state.brand ? [DATA.brands.indexOf(state.brand)] : [...Array(NB).keys()];
+  const ci = state.cat ? [DATA.cats.indexOf(state.cat)] : [...Array(NCAT).keys()];
+  return serCache[key] = DATA.series.map(entry => {
+    const T = new Float64Array(NM), A = new Float64Array(NM);
+    for (const b of bi) for (const c of ci) { const [t, a] = entry[b * NCAT + c]; for (let m = 0; m < NM; m++) { T[m] += t[m]; A[m] += a[m]; } }
+    return {T, A};
+  });
+}
+// model potential is modelled for both brands together; a brand filter applies the national brand share per category
+function getPot() {
+  const key = state.brand + '|' + state.cat;
+  if (potCache[key]) return potCache[key];
+  const ci = state.cat ? [DATA.cats.indexOf(state.cat)] : [...Array(NCAT).keys()];
+  const bs = state.brand ? DATA.brandShare[DATA.brands.indexOf(state.brand)] : null;
+  return potCache[key] = DATA.pot.map(dp => {
+    const P = new Float64Array(NM);
+    for (const c of ci) { const w = bs ? bs[c] : 1; for (let m = 0; m < NM; m++) P[m] += dp[c][m] * w; }
+    return P;
+  });
+}
+
+function compute(from, to) {
+  const ser = getSeries(), pot = getPot();
+  const rows = D.map((d, i) => { let T = 0, A = 0, P = 0; for (let m = from; m <= to; m++) { T += ser[i].T[m]; A += ser[i].A[m]; P += pot[i][m]; } return {d, i, T, A, P}; });
+  const reg = {};
+  rows.forEach(r => { const g = reg[r.d.region] || (reg[r.d.region] = {T: 0, PI: 0}); g.T += r.T; g.PI += r.d.pi; });
+  rows.forEach(r => {
+    const g = reg[r.d.region];
+    r.fair = g.T * r.d.pi / g.PI;
+    r.ratio = r.fair > 0 ? r.T / r.fair : NaN;
+    r.gap = r.T - r.fair;
+    r.mratio = r.P > 0 ? r.T / r.P : NaN;
+    r.mgap = r.T - r.P;
+    r.mgapPct = r.mratio - 1;
+    r.aP = r.P > 0 ? r.A / r.P : NaN;
+    r.att = r.T > 0 ? r.A / r.T : NaN;
+    r.sphh = r.A / r.d.hh;
+  });
+  const p1 = {}, ps = {};
+  rows.forEach(r => { (p1[r.d.province + '|' + r.d.tier] ||= []).push(r.sphh); (ps[r.d.seg] ||= []).push(r.sphh); });
+  const m1 = {}, ms = {};
+  for (const k in p1) m1[k] = median(p1[k]);
+  for (const k in ps) ms[k] = median(ps[k]);
+  const w0 = Math.max(from, to - RULES.CHRONIC_WINDOW + 1);
+  rows.forEach(r => {
+    const k1 = r.d.province + '|' + r.d.tier;
+    r.peer1 = r.sphh / m1[k1] * 100;
+    r.peerMed = ms[r.d.seg]; r.peerN = ps[r.d.seg].length; r.peer = r.sphh / r.peerMed * 100;
+    let miss = 0;
+    for (let m = w0; m <= to; m++) { const t = ser[r.i].T[m]; if (t > 0 && ser[r.i].A[m] / t < RULES.CHRONIC_ATT) miss++; }
+    r.miss = miss; r.wlen = to - w0 + 1;
+    const f = [];
+    if (r.mratio > 1 + BAND) f.push('mover');
+    if (r.mratio < 1 - BAND) f.push('munder');
+    if (r.ratio > RULES.OVER) f.push('over');
+    if (r.ratio < RULES.UNDER) f.push('under');
+    if (miss >= RULES.CHRONIC_MIN) f.push('chronic');
+    if (r.peer < RULES.UNDERPEN) f.push('underpen');
+    if (r.att > RULES.OUTPERF_ATT && r.ratio < RULES.UNDER) f.push('outperf');
+    r.flags = f;
+    r.mdir = f.includes('mover') ? 'over' : f.includes('munder') ? 'under' : 'none';
+    r.rdir = f.includes('over') ? 'over' : f.includes('under') ? 'under' : 'none';
+    r.agree = r.mdir === r.rdir;
+    r.primary = r.mdir !== 'none' ? r.mdir : f.includes('chronic') ? 'chronic' : 'ok';
+    r.primaryRule = r.rdir !== 'none' ? r.rdir : f.includes('chronic') ? 'chronic' : 'ok';
+  });
+  return rows;
+}
+
+function dimMatch(d) {
+  return (!state.province || d.province === state.province) && (!state.district || d.district_id === state.district) &&
+         (!state.segment || d.seg === state.segment) && (!state.type || d.type === state.type) && (!state.tier || d.tier === state.tier);
+}
+function flagMatch(r) {
+  if (!state.flag) return true;
+  if (state.flag === 'none') return r.flags.length === 0;
+  if (state.flag === 'disagree') return !r.agree;
+  return r.flags.includes(state.flag);
+}
+const visibleRows = () => current.filter(r => dimMatch(r.d) && flagMatch(r));
+
+function aggregate(rows) {
+  const A = sum(rows, r => r.A), T = sum(rows, r => r.T), P = sum(rows, r => r.P), H = sum(rows, r => r.d.hh);
+  const cnt = k => rows.filter(r => r.flags.includes(k)).length;
+  return {A, T, P, att: T ? A / T : NaN, sphh: H ? A / H : NaN, n: rows.length, tvp: P ? T / P - 1 : NaN,
+          onTarget: rows.length ? rows.filter(r => r.att >= RULES.ON_TARGET).length / rows.length : NaN,
+          mover: cnt('mover'), munder: cnt('munder'), over: cnt('over'), under: cnt('under'),
+          disagree: rows.filter(r => !r.agree).length};
+}
+
+/* ---------- filters UI ---------- */
+const $ = id => document.getElementById(id);
+function opts(sel, list, allLabel) {
+  sel.innerHTML = (allLabel ? `<option value="">${allLabel}</option>` : '') + list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+}
+const provinces = [...new Set(D.map(d => d.province))];
+function fillDistricts() {
+  const list = DATA.districts.filter(x => !state.province || x.province === state.province)
+    .sort((a, b) => a.district.localeCompare(b.district, 'tr')).map(x => [x.district_id, state.province ? x.district : x.district + ' (' + x.province + ')']);
+  opts($('f-district'), list, 'All districts');
+}
+const FMAP = {province:'f-province', district:'f-district', segment:'f-segment', type:'f-type', tier:'f-tier', brand:'f-brand', cat:'f-cat', from:'f-from', to:'f-to', flag:'f-flag'};
+function initFilters() {
+  opts($('f-province'), provinces.map(p => [p, p]), 'All provinces');
+  fillDistricts();
+  opts($('f-segment'), SEGS.map(s => [s.segment_id, s.segment_name]), 'All segments');
+  opts($('f-type'), [['Exclusive', 'Exclusive'], ['Multi-brand', 'Multi-brand']], 'All types');
+  opts($('f-tier'), [['A', 'Tier A'], ['B', 'Tier B'], ['C', 'Tier C']], 'All tiers');
+  opts($('f-brand'), DATA.brands.map(b => [b, b]), 'All brands');
+  opts($('f-cat'), DATA.cats.map(c => [c, c]), 'All categories');
+  const ms = DATA.months.map((m, i) => [i, mLong(i)]);
+  opts($('f-from'), ms); opts($('f-to'), ms);
+  opts($('f-flag'), [...FLAGS.map(f => [f.key, f.label]), ['disagree', 'Model ≠ rule'], ['none', 'No flags']], 'All dealers');
+  for (const [k, id] of Object.entries(FMAP)) {
+    $(id).addEventListener('change', e => {
+      let v = e.target.value;
+      if (k === 'from' || k === 'to') v = +v;
+      state[k] = v;
+      if (k === 'province') { state.district = ''; fillDistricts(); }
+      if (k === 'district' && v) state.province = DIST[v].province;
+      if (k === 'from' && state.from > state.to) state.to = state.from;
+      if (k === 'to' && state.to < state.from) state.from = state.to;
+      update();
+    });
+  }
+  $('reset').addEventListener('click', () => { Object.assign(state, DEFAULTS); search = ''; $('dealer-search').value = ''; fillDistricts(); update(); });
+}
+function syncFilters() {
+  for (const [k, id] of Object.entries(FMAP)) {
+    const el = $(id); el.value = String(state[k]);
+    el.classList.toggle('set', k === 'from' || k === 'to' ? state[k] !== DEFAULTS[k] : !!state[k]);
+  }
+}
+
+/* ---------- tooltip ---------- */
+const tip = $('tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; moveTip(e); }
+function moveTip(e) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.style.display = 'none';
+function hover(el, html, onClick) {
+  el.addEventListener('mouseenter', e => showTip(e, typeof html === 'function' ? html() : html));
+  el.addEventListener('mousemove', moveTip);
+  el.addEventListener('mouseleave', hideTip);
+  if (onClick) { el.style.cursor = 'pointer'; el.addEventListener('click', () => { hideTip(); onClick(); }); }
+}
+
+/* ---------- SVG helpers ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function T(parent, x, y, txt, attrs = {}) { const t = S('text', Object.assign({x, y}, attrs), parent); t.textContent = txt; return t; }
+function niceTicks(lo, hi, n = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), e = raw / mag;
+  const step = mag * (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1);
+  const out = []; for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step + step / 2; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0);
+function newSvg(el, h) { el.innerHTML = ''; const w = Math.max(240, el.clientWidth); const s = S('svg', {width: w, height: h, viewBox: `0 0 ${w} ${h}`}, el); return [s, w]; }
+const axisTRY = v => v === 0 ? '0' : Math.abs(v) >= 1e9 ? nf(v / 1e9, 1) + ' Mr' : Math.abs(v) >= 1e6 ? nf(v / 1e6, 0) + ' M' : nf(v, 0);
+
+/* trend chart: actual (line), target (dashed), optional model potential (dotted), attainment bars on right axis */
+function trendChart(el, from, to, T_, A_, opt = {}) {
+  const H = opt.height || 290, m = {l: 56, r: 48, t: 22, b: 34};
+  const [s, W] = newSvg(el, H);
+  const P_ = opt.pot;
+  const idx = []; for (let i = from; i <= to; i++) idx.push(i);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / idx.length;
+  const ymax = Math.max(...idx.map(i => Math.max(T_[i], A_[i], P_ ? P_[i] : 0)), 1);
+  const yt = niceTicks(0, ymax, 5), y = lin(0, yt[yt.length - 1], m.t + ih, m.t);
+  const atts = idx.map(i => T_[i] ? A_[i] / T_[i] : 0);
+  const amax = Math.max(1.5, Math.ceil(Math.max(...atts) * 10) / 10);
+  const at = niceTicks(0, amax, 4), y2 = lin(0, at[at.length - 1], m.t + ih, m.t);
+  const x = k => m.l + band * (k + 0.5);
+  if (opt.shade) {
+    const [a, b] = opt.shade, k0 = Math.max(a - from, 0), k1 = Math.min(b - from, idx.length - 1);
+    S('rect', {x: m.l + band * k0, y: m.t, width: band * (k1 - k0 + 1), height: ih, fill: C.shade}, s);
+    T(s, m.l + band * k0 + 4, m.t + 11, 'selected period', {'font-size': 10});
+  }
+  yt.forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.grid}, s); T(s, m.l - 6, y(v) + 4, axisTRY(v), {'text-anchor': 'end'}); });
+  at.forEach(v => T(s, W - m.r + 6, y2(v) + 4, nf(v * 100, 0) + '%'));
+  T(s, 4, 10, 'TRY', {'font-weight': 600});
+  idx.forEach((i, k) => S('rect', {x: x(k) - band * 0.3, y: y2(atts[k]), width: band * 0.6, height: Math.max(0, m.t + ih - y2(atts[k])), fill: C.tint, stroke: C.tintB, 'stroke-width': .6, rx: 2}, s));
+  S('line', {x1: m.l, x2: W - m.r, y1: y2(1), y2: y2(1), stroke: C.tintB, 'stroke-dasharray': '3 3'}, s);
+  T(s, W - m.r - 2, y2(1) - 4, '100%', {'text-anchor': 'end', 'font-size': 10, fill: C.red});
+  const path = arr => idx.map((i, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ',' + y(arr[i]).toFixed(1)).join('');
+  S('path', {d: path(T_), fill: 'none', stroke: C.target, 'stroke-width': 2, 'stroke-dasharray': '6 4'}, s);
+  if (P_) S('path', {d: path(P_), fill: 'none', stroke: C.pot, 'stroke-width': 2, 'stroke-dasharray': '2 3'}, s);
+  S('path', {d: path(A_), fill: 'none', stroke: C.actual, 'stroke-width': 2.4, 'stroke-linejoin': 'round'}, s);
+  idx.forEach((i, k) => S('circle', {cx: x(k), cy: y(A_[i]), r: idx.length > 14 ? 2.4 : 3.2, fill: C.actual}, s));
+  const every = Math.ceil(idx.length / Math.max(1, Math.floor(iw / 52)));
+  idx.forEach((i, k) => { if (k % every === 0) T(s, x(k), H - m.b + 16, mLabel(i), {'text-anchor': 'middle'}); });
+  S('line', {x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, stroke: C.border}, s);
+  idx.forEach((i, k) => {
+    const r = S('rect', {x: m.l + band * k, y: m.t, width: band, height: ih, fill: 'transparent'}, s);
+    hover(r, `<b>${mLong(i)}</b><br>Actual ${fmtTRY(A_[i])}<br><span class="m">Target ${fmtTRY(T_[i])}</span>${P_ ? `<br><span class="m">Model potential ${fmtTRY(P_[i])}</span>` : ''}<br>Attainment ${fmtPct(atts[k])}`);
+  });
+}
+
+/* province bars with median marker */
+function provChart(el, data) {
+  const H = 300, m = {l: 56, r: 12, t: 24, b: 34};
+  const [s, W] = newSvg(el, H);
+  if (!data.length) { el.innerHTML = '<div class="empty">No dealers in selection</div>'; return; }
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / data.length;
+  const ymax = Math.max(...data.map(d => Math.max(d.v, d.med)));
+  const yt = niceTicks(0, ymax, 5), y = lin(0, yt[yt.length - 1], m.t + ih, m.t);
+  yt.forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.grid}, s); T(s, m.l - 6, y(v) + 4, nf(v, 0), {'text-anchor': 'end'}); });
+  T(s, 4, 10, 'TRY per household', {'font-weight': 600});
+  data.forEach((d, k) => {
+    const bw = Math.min(54, band * 0.6), cx = m.l + band * (k + .5);
+    const r = S('rect', {x: cx - bw / 2, y: y(d.v), width: bw, height: m.t + ih - y(d.v), fill: C.actual, rx: 3}, s);
+    S('line', {x1: cx - bw / 2 - 6, x2: cx + bw / 2 + 6, y1: y(d.med), y2: y(d.med), stroke: C.text, 'stroke-width': 3, 'stroke-linecap': 'round'}, s);
+    T(s, cx, y(d.v) - 5, nf(d.v, 0), {'text-anchor': 'middle', fill: C.text, 'font-weight': 600});
+    T(s, cx, H - m.b + 16, d.label, {'text-anchor': 'middle'});
+    const hit = S('rect', {x: m.l + band * k, y: m.t, width: band, height: ih, fill: 'transparent'}, s);
+    hover(hit, `<b>${esc(d.label)}</b><br>Sales per household ${fmtTRY(d.v)}<br><span class="m">Median dealer ${fmtTRY(d.med)} · ${d.n} dealers</span>`);
+    r.style.pointerEvents = 'none';
+  });
+  S('line', {x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, stroke: C.border}, s);
+}
+
+/* phase 1 scatter: potential index vs target */
+function scatterChart(el, rows, slope) {
+  const H = 300, m = {l: 56, r: 14, t: 22, b: 38};
+  const [s, W] = newSvg(el, H);
+  if (!rows.length) { el.innerHTML = '<div class="empty">No dealers in selection</div>'; return; }
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const xt = niceTicks(0, 100, 5), x = lin(0, 100, m.l, m.l + iw);
+  const ymax = Math.max(...rows.map(r => r.T), slope * 100 * 0.6);
+  const yt = niceTicks(0, ymax, 5), y = lin(0, yt[yt.length - 1], m.t + ih, m.t);
+  yt.forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.grid}, s); T(s, m.l - 6, y(v) + 4, axisTRY(v), {'text-anchor': 'end'}); });
+  xt.forEach(v => { S('line', {x1: x(v), x2: x(v), y1: m.t, y2: m.t + ih, stroke: C.grid}, s); T(s, x(v), H - m.b + 15, v, {'text-anchor': 'middle'}); });
+  T(s, m.l + iw / 2, H - 4, 'Phase 1 potential index (0–100)', {'text-anchor': 'middle', fill: C.text});
+  T(s, 4, 10, 'Actual target (TRY)', {'font-weight': 600});
+  const yTop = yt[yt.length - 1], xEnd = Math.min(100, yTop / slope);
+  S('line', {x1: x(0), y1: y(0), x2: x(xEnd), y2: y(slope * xEnd), stroke: C.text, 'stroke-width': 1.2, 'stroke-dasharray': '5 4'}, s);
+  T(s, x(xEnd) - 4, y(slope * xEnd) + 14, 'fair line', {'text-anchor': 'end', fill: C.text});
+  const order = {ok: 0, chronic: 1, under: 2, over: 3};
+  [...rows].sort((a, b) => order[a.primaryRule] - order[b.primaryRule]).forEach(r => {
+    const c = S('circle', {cx: x(r.d.pi), cy: y(r.T), r: 5, fill: PRIMARY_COLOR[r.primaryRule], 'fill-opacity': r.primaryRule === 'ok' ? .6 : .9, stroke: '#fff', 'stroke-width': 1}, s);
+    hover(c, () => `<b>${esc(r.d.name)}</b><br><span class="m">${esc(r.d.district)}, ${esc(r.d.province)} · Tier ${r.d.tier}</span><br>Potential index ${nf(r.d.pi, 1)}<br>Target ${fmtTRY(r.T)} · Fair ${fmtTRY(r.fair)}<br>Ratio ${fmtX(r.ratio)}`, () => openDetail(r.d.id));
+  });
+}
+
+/* generic XY scatter with reference lines y = k·x */
+function scatterXY(el, pts, opt = {}) {
+  const H = opt.height || 300, m = {l: 56, r: 16, t: 22, b: 38};
+  const [s, W] = newSvg(el, H);
+  if (!pts.length) { el.innerHTML = '<div class="empty">No dealers in selection</div>'; return; }
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const mx = Math.max(...pts.map(p => p.x), ...pts.map(p => p.y)) * 1.05;
+  const xt = niceTicks(0, mx, 5), yt = xt;
+  const top = xt[xt.length - 1], x = lin(0, top, m.l, m.l + iw), y = lin(0, top, m.t + ih, m.t);
+  yt.forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.grid}, s); T(s, m.l - 6, y(v) + 4, axisTRY(v), {'text-anchor': 'end'}); });
+  xt.forEach(v => { S('line', {x1: x(v), x2: x(v), y1: m.t, y2: m.t + ih, stroke: C.grid}, s); T(s, x(v), H - m.b + 15, axisTRY(v), {'text-anchor': 'middle'}); });
+  T(s, m.l + iw / 2, H - 4, opt.xLabel || '', {'text-anchor': 'middle', fill: C.text});
+  T(s, 4, 10, opt.yLabel || '', {'font-weight': 600});
+  (opt.lines || []).forEach(L => {
+    const xe = Math.min(top, top / L.k);
+    S('line', {x1: x(0), y1: y(0), x2: x(xe), y2: y(L.k * xe), stroke: L.color, 'stroke-width': L.w || 1.2, 'stroke-dasharray': L.dash || ''}, s);
+    if (L.label) T(s, x(xe) - 4, y(L.k * xe) + (L.k >= 1 ? 14 : -6), L.label, {'text-anchor': 'end', fill: L.color, 'font-size': 10.5});
+  });
+  pts.forEach(p => {
+    const c = S('circle', {cx: x(p.x), cy: y(p.y), r: p.r || 5, fill: p.color, 'fill-opacity': p.op || .85, stroke: p.stroke || '#fff', 'stroke-width': p.sw || 1}, s);
+    if (p.tip) hover(c, p.tip, p.onClick);
+  });
+}
+
+/* generic line chart (numeric x) */
+function lineXY(el, series, opt = {}) {
+  const H = opt.height || 220, m = {l: opt.ml || 48, r: 14, t: 18, b: 32};
+  const [s, W] = newSvg(el, H);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const xs = series.flatMap(se => se.pts.map(p => p[0])), ys = series.flatMap(se => se.pts.map(p => p[1]));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let y0 = opt.y0 != null ? opt.y0 : Math.min(...ys), y1 = Math.max(...ys);
+  const pad = (y1 - y0) * 0.08 || 0.1; if (opt.y0 == null) y0 -= pad; y1 += pad;
+  const yt = niceTicks(y0, y1, 4), x = lin(x0, x1, m.l, m.l + iw), y = lin(yt[0], yt[yt.length - 1], m.t + ih, m.t);
+  yt.forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.grid}, s); T(s, m.l - 6, y(v) + 4, (opt.yFmt || (v => nf(v, 2)))(v), {'text-anchor': 'end'}); });
+  const xt = opt.xTicks || niceTicks(x0, x1, 5).filter(v => v >= x0 - 1e-9 && v <= x1 + 1e-9);
+  xt.forEach(v => T(s, x(v), H - m.b + 15, (opt.xFmt || (v => nf(v, 1)))(v), {'text-anchor': 'middle'}));
+  if (opt.xLabel) T(s, m.l + iw / 2, H - 2, opt.xLabel, {'text-anchor': 'middle', fill: C.text, 'font-size': 10.5});
+  if (opt.yLabel) T(s, 4, 10, opt.yLabel, {'font-weight': 600, 'font-size': 10.5});
+  (opt.vlines || []).forEach(v => {
+    S('line', {x1: x(v.x), x2: x(v.x), y1: m.t, y2: m.t + ih, stroke: v.color || C.red, 'stroke-width': 1.4, 'stroke-dasharray': '4 3'}, s);
+    if (v.label) T(s, x(v.x) + 4, m.t + 10, v.label, {fill: v.color || C.red, 'font-weight': 700, 'font-size': 10.5});
+  });
+  S('line', {x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, stroke: C.border}, s);
+  series.forEach(se => {
+    S('path', {d: se.pts.map((p, k) => (k ? 'L' : 'M') + x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(''), fill: 'none', stroke: se.color, 'stroke-width': se.w || 2, 'stroke-dasharray': se.dash || ''}, s);
+    if (se.markers) se.pts.forEach(p => { const c = S('circle', {cx: x(p[0]), cy: y(p[1]), r: 3.5, fill: se.color}, s); if (se.tip) hover(c, se.tip(p)); });
+  });
+}
+
+/* horizontal bars (signed or not) */
+function hbars(el, items, opt = {}) {
+  const rowH = opt.rowH || 24, m = {l: opt.ml || 170, r: 70, t: 4, b: 4};
+  const H = items.length * rowH + m.t + m.b;
+  const [s, W] = newSvg(el, H);
+  const vals = items.map(i => i.value), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const x = lin(lo, hi === lo ? lo + 1 : hi, m.l, W - m.r);
+  S('line', {x1: x(0), x2: x(0), y1: 0, y2: H, stroke: C.border}, s);
+  items.forEach((it, k) => {
+    const yy = m.t + k * rowH, x0 = Math.min(x(0), x(it.value)), w = Math.max(1, Math.abs(x(it.value) - x(0)));
+    const g = S('g', {}, s);
+    S('rect', {x: 0, y: yy, width: W, height: rowH, fill: 'transparent'}, g);
+    S('rect', {x: x0, y: yy + 5, width: w, height: rowH - 10, fill: it.color || C.actual, rx: 2}, g);
+    T(g, m.l - 8, yy + rowH / 2 + 4, it.label, {'text-anchor': 'end', fill: C.text});
+    T(g, it.value >= 0 ? x(it.value) + 5 : x(0) + 5, yy + rowH / 2 + 4, (opt.fmt || (v => nf(v, 3)))(it.value), {fill: C.text2});
+    if (it.tip) hover(g, it.tip);
+  });
+}
+
+/* ranking bars of a ratio with two reference lines */
+function rankChart(el, axisEl, rows, cfg) {
+  const rowH = 17, m = {l: 190, r: 46, t: 4, b: 4};
+  const sorted = rows.filter(r => isFinite(cfg.val(r))).sort((a, b) => cfg.val(b) - cfg.val(a));
+  const H = Math.max(40, sorted.length * rowH + m.t + m.b);
+  const [s, W] = newSvg(el, H);
+  const [sa] = newSvg(axisEl, 32);
+  if (!sorted.length) { el.innerHTML = '<div class="empty">No dealers in selection</div>'; return; }
+  const xmax = Math.max(2, Math.ceil(Math.max(...sorted.map(cfg.val)) * 4) / 4);
+  const x = lin(0, xmax, m.l, W - m.r), xt = niceTicks(0, xmax, 6);
+  xt.forEach(v => { S('line', {x1: x(v), x2: x(v), y1: 0, y2: H, stroke: C.grid}, s); T(sa, x(v), 28, nf(v, 2).replace(/,?0+$/, '') + '×', {'text-anchor': 'middle'}); });
+  sorted.forEach((r, k) => {
+    const v = cfg.val(r), yy = m.t + k * rowH, col = v > cfg.hi ? C.over : v < cfg.lo ? C.under : C.ok;
+    const g = S('g', {}, s);
+    S('rect', {x: 0, y: yy, width: W, height: rowH, fill: 'transparent'}, g);
+    S('rect', {x: m.l, y: yy + 3, width: Math.max(1, x(v) - m.l), height: rowH - 6, fill: col, rx: 2}, g);
+    const nm = r.d.name.length > 27 ? r.d.name.slice(0, 26) + '…' : r.d.name;
+    T(g, m.l - 8, yy + rowH - 5, nm, {'text-anchor': 'end', fill: C.text});
+    T(g, x(v) + 4, yy + rowH - 5, nf(v, 2), {fill: C.text2});
+    hover(g, () => cfg.tip(r), () => openDetail(r.d.id));
+  });
+  [[cfg.lo, C.under], [cfg.hi, C.over], [1, C.text2]].forEach(([v, col]) => {
+    S('line', {x1: x(v), x2: x(v), y1: 0, y2: H, stroke: col, 'stroke-width': v === 1 ? 1 : 1.6, 'stroke-dasharray': v === 1 ? '2 3' : '5 3'}, s);
+    S('line', {x1: x(v), x2: x(v), y1: 12, y2: 18, stroke: col, 'stroke-width': 2}, sa);
+  });
+  T(sa, x(cfg.lo) - 4, 9, nf(cfg.lo, 2), {'text-anchor': 'end', fill: C.under, 'font-weight': 700});
+  T(sa, x(cfg.hi) + 4, 9, nf(cfg.hi, 2), {fill: C.over, 'font-weight': 700});
+}
+
+/* category mix: actual share vs target share */
+function mixChart(el, cats) {
+  const rowH = 30, m = {l: 120, r: 120, t: 4, b: 4};
+  const H = cats.length * rowH + m.t + m.b;
+  const [s, W] = newSvg(el, H);
+  const xmax = Math.max(...cats.map(c => Math.max(c.as, c.ts)), 0.05);
+  const x = lin(0, xmax, m.l, W - m.r);
+  cats.forEach((c, k) => {
+    const yy = m.t + k * rowH;
+    T(s, m.l - 8, yy + 18, c.cat, {'text-anchor': 'end', fill: C.text});
+    S('rect', {x: m.l, y: yy + 5, width: Math.max(1, x(c.as) - m.l), height: 11, fill: C.actual, rx: 2}, s);
+    S('rect', {x: m.l, y: yy + 18, width: Math.max(1, x(c.ts) - m.l), height: 5, fill: C.target, rx: 1}, s);
+    T(s, x(Math.max(c.as, c.ts)) + 6, yy + 15, fmtPct(c.as, 0), {fill: C.text, 'font-weight': 600});
+    T(s, W - 4, yy + 15, 'att. ' + fmtPct(c.att, 0), {'text-anchor': 'end'});
+    const hit = S('rect', {x: 0, y: yy, width: W, height: rowH, fill: 'transparent'}, s);
+    hover(hit, `<b>${esc(c.cat)}</b><br>Actual ${fmtTRY(c.A)} (${fmtPct(c.as)} of mix)<br><span class="m">Target ${fmtTRY(c.T)} (${fmtPct(c.ts)} of mix)</span><br>Attainment ${fmtPct(c.att)}`);
+  });
+}
+
+/* strip chart: gap % per dealer by segment */
+function stripChart(el, rows) {
+  const rowH = 46, m = {l: 190, r: 20, t: 22, b: 26};
+  const segs = SEGS.filter(s => rows.some(r => r.d.seg === s.segment_id));
+  const H = segs.length * rowH + m.t + m.b;
+  const [s, W] = newSvg(el, Math.max(H, 80));
+  if (!segs.length) { el.innerHTML = '<div class="empty">No dealers in selection</div>'; return; }
+  const vals = rows.map(r => r.mgapPct).filter(isFinite);
+  const lo = Math.min(-0.6, ...vals), hi = Math.max(0.8, ...vals);
+  const xt = niceTicks(lo, hi, 6), x = lin(xt[0], xt[xt.length - 1], m.l, W - m.r);
+  xt.forEach(v => { S('line', {x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, stroke: C.grid}, s); T(s, x(v), H - m.b + 16, fmtSPct(v, 0), {'text-anchor': 'middle'}); });
+  [[-BAND, C.under], [BAND, C.over], [0, C.text2]].forEach(([v, col]) => S('line', {x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, stroke: col, 'stroke-width': v ? 1.5 : 1, 'stroke-dasharray': v ? '5 3' : '2 3'}, s));
+  T(s, x(-BAND) - 4, 12, '−' + nf(BAND * 100, 0) + '%', {'text-anchor': 'end', fill: C.under, 'font-weight': 700});
+  T(s, x(BAND) + 4, 12, '+' + nf(BAND * 100, 0) + '%', {fill: C.over, 'font-weight': 700});
+  segs.forEach((sg, k) => {
+    const yy = m.t + k * rowH + rowH / 2, rs = rows.filter(r => r.d.seg === sg.segment_id && isFinite(r.mgapPct));
+    T(s, m.l - 10, yy + 4, sg.segment_name, {'text-anchor': 'end', fill: C.text, 'font-weight': 600});
+    rs.forEach((r, j) => {
+      const jit = ((j * 37) % 17 - 8) * 1.4;
+      const c = S('circle', {cx: x(r.mgapPct), cy: yy + jit, r: 4.2, fill: PRIMARY_COLOR[r.mdir === 'none' ? 'ok' : r.mdir], 'fill-opacity': .8, stroke: '#fff', 'stroke-width': .8}, s);
+      hover(c, () => `<b>${esc(r.d.name)}</b><br><span class="m">${esc(sg.segment_name)}</span><br>Target ${fmtTRY(r.T)} · potential ${fmtTRY(r.P)}<br>Gap ${fmtSPct(r.mgapPct)}`, () => openDetail(r.d.id));
+    });
+    const md = median(rs.map(r => r.mgapPct));
+    S('line', {x1: x(md), x2: x(md), y1: yy - 16, y2: yy + 16, stroke: C.text, 'stroke-width': 3, 'stroke-linecap': 'round'}, s);
+  });
+}
+
+/* ---------- generic sortable table ---------- */
+function renderTable(tbl, cols, rows, sortState, opt = {}) {
+  if (sortState) {
+    const col = cols.find(c => c.key === sortState.key);
+    const val = col.sortVal || (r => r[col.key]);
+    rows = [...rows].sort((a, b) => { const va = val(a), vb = val(b); return (typeof va === 'string' ? va.localeCompare(vb, 'tr') : ((isFinite(va) ? va : -1e18) - (isFinite(vb) ? vb : -1e18))) * sortState.dir; });
+  }
+  const head = '<thead><tr>' + cols.map(c => {
+    const sorted = sortState && sortState.key === c.key;
+    return `<th class="${c.num ? 'r ' : ''}${sortState ? 'sortable ' : ''}${sorted ? 'sorted' : ''}" data-key="${c.key}"${c.title ? ` title="${esc(c.title)}"` : ''}>${c.label}${sorted ? `<span class="arr">${sortState.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`;
+  }).join('') + '</tr></thead>';
+  const body = '<tbody>' + (rows.length ? rows.map((r, i) =>
+    `<tr${opt.rowAttr ? opt.rowAttr(r) : ''}>` + cols.map(c => `<td class="${c.num ? 'r num' : ''} ${c.cls ? (typeof c.cls === 'function' ? c.cls(r) : c.cls) : ''}">${c.fmt ? c.fmt(r, i) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
+    : `<tr><td colspan="${cols.length}" class="empty">No rows match the current filters</td></tr>`) + '</tbody>';
+  tbl.innerHTML = head + body;
+  if (sortState) tbl.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.key; const col = cols.find(c => c.key === k);
+    if (sortState.key === k) sortState.dir *= -1; else { sortState.key = k; sortState.dir = col.num ? -1 : 1; }
+    opt.rerender();
+  }));
+  if (opt.onRow) tbl.querySelectorAll('tbody tr[data-id]').forEach(tr => tr.addEventListener('click', () => opt.onRow(tr.dataset.id)));
+  return rows;
+}
+const badge = k => `<span class="badge ${FLAG[k].cls}">${FLAG[k].label}</span>`;
+const badges = (flags, empty = '<span class="badge b-ok">OK</span>') => flags.length ? flags.map(badge).join('') : empty;
+const dirBadge = (dir, kind) => dir === 'none' ? '<span class="badge b-ok">–</span>' : badge((kind === 'model' ? 'm' : '') + dir);
+const agreeMark = r => `<span class="agree ${r.agree ? 'y' : 'n'}">${r.agree ? '✓' : '✗'}</span>`;
+const segName = d => SEG[d.seg] ? SEG[d.seg].segment_name : '–';
+
+/* ---------- pages ---------- */
+function renderOverview() {
+  const vis = visibleRows(), cur = aggregate(vis);
+  let pv = null;
+  if (prev) { const ids = new Set(vis.map(r => r.d.id)); pv = aggregate(prev.filter(r => ids.has(r.d.id))); }
+  const len = state.to - state.from + 1;
+  const prevLabel = prev ? `${mLabel(state.from - len)}–${mLabel(state.from - 1)}` : '';
+  const dPct = (a, b) => b ? (a / b - 1) : NaN;
+  const delta = (kind, a, b, goodUp = true) => {
+    if (!pv || !isFinite(a) || !isFinite(b)) return `<span>no previous ${len}-month period in data</span>`;
+    let d, txt;
+    if (kind === 'pct') { d = dPct(a, b); txt = (d >= 0 ? '+' : '') + nf(d * 100, 1) + '%'; }
+    else if (kind === 'pp') { d = a - b; txt = (d >= 0 ? '+' : '') + nf(d * 100, 1) + ' pp'; }
+    else { d = a - b; txt = (d >= 0 ? '+' : '') + d; }
+    const bad = goodUp !== null && d !== 0 && ((d > 0) !== goodUp);
+    return `<span class="${d >= 0 ? 'up' : 'dn'} ${bad ? 'bad' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : '■'} ${txt}</span> vs ${prevLabel}`;
+  };
+  const cards = [
+    {id: 'kpi-sales', lbl: 'Total sales', val: fmtTRY(cur.A), d: delta('pct', cur.A, pv && pv.A), f: 'Σ actual_try'},
+    {id: 'kpi-att', lbl: 'Target attainment', val: fmtPct(cur.att), d: delta('pp', cur.att, pv && pv.att), f: 'Σ actual ÷ Σ target'},
+    {id: 'kpi-sphh', lbl: 'Sales per household', val: fmtTRY(cur.sphh), d: delta('pct', cur.sphh, pv && pv.sphh), f: 'Σ actual ÷ Σ catchment hh'},
+    {id: 'kpi-ontarget', lbl: '% dealers on target', val: fmtPct(cur.onTarget, 0), d: delta('pp', cur.onTarget, pv && pv.onTarget), f: `share with attainment ≥ ${nf(RULES.ON_TARGET * 100, 0)}%`},
+    {id: 'kpi-tvp', lbl: 'Target vs model potential (portfolio)', val: fmtSPct(cur.tvp), d: delta('pp', cur.tvp, pv && pv.tvp, null), f: 'Σ target ÷ Σ model potential − 1', isNew: true},
+    {id: 'kpi-over', lbl: 'Over-targeted dealers', val: `${cur.mover}<small>model · rule ${cur.over}</small>`, d: delta('n', cur.mover, pv && pv.mover, false), f: `target ÷ model potential > ${nf(1 + BAND, 2)}`},
+    {id: 'kpi-under', lbl: 'Under-targeted dealers', val: `${cur.munder}<small>model · rule ${cur.under}</small>`, d: delta('n', cur.munder, pv && pv.munder, false), f: `target ÷ model potential < ${nf(1 - BAND, 2)}`},
+    {id: 'kpi-disagree', lbl: '# dealers where model and rule disagree', val: cur.disagree, d: delta('n', cur.disagree, pv && pv.disagree, false), f: 'model flag ≠ phase 1 rule flag', isNew: true},
+  ];
+  $('kpis').innerHTML = cards.map(c => `<div class="card kpi${c.isNew ? ' new' : ''}" id="${c.id}"><div class="lbl">${c.lbl}</div><div class="val num">${c.val}</div><div class="delta">${c.d}</div><span class="formula">${c.f}</span></div>`).join('');
+
+  const best = [...vis].sort((a, b) => b.A - a.A)[0];
+  const bd = $('best-dealer');
+  if (best) {
+    const top = best.att >= 1.10 && best.peer >= 130 && !best.flags.some(k => FLAG[k].neg);
+    bd.style.display = '';
+    bd.innerHTML = `<div class="crown">★</div>
+      <div class="who"><small>${top ? 'Best dealer' : 'Top dealer by sales'} · #1 of ${vis.length} by actual sales</small><b id="best-name">${esc(best.d.name)}</b>
+        <div class="muted">${esc(best.d.district)}, ${esc(best.d.province)} · ${esc(segName(best.d))} · Tier ${best.d.tier}</div></div>
+      <div class="st"><div><span>Actual sales</span><b class="num">${fmtTRY(best.A)}</b></div>
+        <div><span>Attainment</span><b class="num">${fmtPct(best.att)}</b></div>
+        <div><span>Actual ÷ model potential</span><b class="num">${fmtX(best.aP)}</b></div>
+        <div><span>Target ÷ model potential</span><b class="num">${fmtX(best.mratio)}</b></div>
+        <div><span>Peer index (segment)</span><b class="num">${nf(best.peer, 0)}</b></div>
+        <div><span>Flags</span>${badges(best.flags)}</div></div>
+      <div class="go">Open detail →</div>`;
+    bd.onclick = () => openDetail(best.d.id);
+  } else bd.style.display = 'none';
+
+  const ser = getSeries(), pot = getPot(), Tm = new Float64Array(NM), Am = new Float64Array(NM), Pm = new Float64Array(NM);
+  vis.forEach(r => { for (let m = 0; m < NM; m++) { Tm[m] += ser[r.i].T[m]; Am[m] += ser[r.i].A[m]; Pm[m] += pot[r.i][m]; } });
+  if (vis.length) trendChart($('ch-trend'), state.from, state.to, Tm, Am, {height: 470, pot: Pm});
+  else $('ch-trend').innerHTML = '<div class="empty">No dealers in selection</div>';
+
+  const top = [...vis].filter(r => isFinite(r.mgap)).sort((a, b) => Math.abs(b.mgap) - Math.abs(a.mgap)).slice(0, 10);
+  renderTable($('tbl-attn'), [
+    {key: 'k', label: '#', fmt: (r, i) => i + 1},
+    {key: 'name', label: 'Dealer', cls: 'wrap', fmt: r => `<b>${esc(r.d.name)}</b><br><span class="muted">${esc(r.d.district)} · Tier ${r.d.tier}</span>`},
+    {key: 'seg', label: 'Segment', cls: 'wrap', fmt: r => esc(segName(r.d))},
+    {key: 'T', label: 'Target', num: true, fmt: r => fmtTRY(r.T)},
+    {key: 'P', label: 'Model pot.', num: true, fmt: r => fmtTRY(r.P)},
+    {key: 'mgap', label: 'Gap', num: true, fmt: r => `<span class="${r.mgap > 0 ? 'gap-pos' : 'gap-neg'}">${r.mgap > 0 ? '+' : '−'}${fmtTRY(Math.abs(r.mgap))}</span>`},
+    {key: 'mgapPct', label: 'Gap %', num: true, fmt: r => fmtSPct(r.mgapPct, 0)},
+    {key: 'mf', label: 'Model', fmt: r => dirBadge(r.mdir, 'model').replace(' (model)', '')},
+    {key: 'rf', label: 'Rule', fmt: r => dirBadge(r.rdir, 'rule').replace(' (rule)', '')},
+  ], top, null, {rowAttr: r => ` class="click" data-id="${r.d.id}"`, onRow: openDetail});
+}
+
+function renderCatchment() {
+  const vis = visibleRows();
+  const byProv = {};
+  vis.forEach(r => { const g = byProv[r.d.province] || (byProv[r.d.province] = {A: 0, H: 0, list: []}); g.A += r.A; g.H += r.d.hh; g.list.push(r.sphh); });
+  provChart($('ch-prov'), provinces.filter(p => byProv[p]).map(p => ({label: p, v: byProv[p].A / byProv[p].H, med: median(byProv[p].list), n: byProv[p].list.length})));
+  const slope = sum(current, r => r.T) / sum(current, r => r.d.pi);
+  $('lg-scatter').innerHTML = ['over', 'under', 'chronic', 'ok'].map(k => `<span><i class="dot" style="background:${PRIMARY_COLOR[k]}"></i>${PRIMARY_LABEL[k]} (rule)</span>`).join('') + '<span><i style="background:#1D1D1F"></i>Fair line</span>';
+  scatterChart($('ch-scatter'), vis, slope);
+
+  const visIds = new Set(vis.map(r => r.d.district_id));
+  const piByDist = {}; current.forEach(r => { const g = piByDist[r.d.district_id] || (piByDist[r.d.district_id] = {n: 0, pi: 0, segs: new Set()}); g.n++; g.pi += r.d.pi; g.segs.add(segName(r.d)); });
+  const drows = DATA.districts.filter(x => visIds.has(x.district_id)).map(x => Object.assign({}, x, {
+    dealers: piByDist[x.district_id].n, pi: piByDist[x.district_id].pi, rd: x.rival_stores / x.households * 1e4, segs: [...piByDist[x.district_id].segs].join(', ')}));
+  const rr = () => renderTable($('tbl-district'), [
+    {key: 'district', label: 'District'}, {key: 'province', label: 'Province'}, {key: 'region', label: 'Region (NUTS-1)'},
+    {key: 'segs', label: 'Segment(s)'},
+    {key: 'population', label: 'Population', num: true, fmt: r => nf(r.population)},
+    {key: 'households', label: 'Households', num: true, fmt: r => nf(r.households)},
+    {key: 'avg_household_size', label: 'HH size', num: true, fmt: r => nf(r.avg_household_size, 2)},
+    {key: 'income_index', label: 'Income idx', num: true, fmt: r => nf(r.income_index)},
+    {key: 'new_housing_units_12m', label: 'New housing 12m', num: true, fmt: r => nf(r.new_housing_units_12m)},
+    {key: 'rival_stores', label: 'Rival stores', num: true, fmt: r => nf(r.rival_stores)},
+    {key: 'rd', label: 'Rivals /10k hh', num: true, fmt: r => nf(r.rd, 2)},
+    {key: 'urban_flag', label: 'Urban', num: true, fmt: r => r.urban_flag ? 'Yes' : 'No'},
+    {key: 'dealers', label: 'Dealers', num: true},
+    {key: 'pi', label: 'Σ PI (phase 1)', num: true, fmt: r => nf(r.pi, 1)},
+  ], drows, sorts.district, {rerender: rr});
+  rr();
+}
+
+function flagTable(tbl, vis, keyFn, keys, label, labelFn) {
+  const rows = keys.map(k => { const rs = vis.filter(r => keyFn(r) === k); const o = {k, lbl: labelFn ? labelFn(k) : k, n: rs.length, dis: rs.filter(r => !r.agree).length}; FLAGS.forEach(f => o[f.key] = rs.filter(r => r.flags.includes(f.key)).length); return o; }).filter(o => o.n);
+  const tot = {k: 'Total', lbl: 'Total', n: sum(rows, r => r.n), dis: sum(rows, r => r.dis)}; FLAGS.forEach(f => tot[f.key] = sum(rows, r => r[f.key]));
+  const cell = (v, n, f) => v ? `<span class="badge ${f.cls}" title="${f.label}">${v}</span><span class="muted"> ${nf(v / n * 100, 0)}%</span>` : '<span class="muted">–</span>';
+  renderTable(tbl, [{key: 'lbl', label}, {key: 'n', label: 'Dealers', num: true},
+    ...FLAGS.map(f => ({key: f.key, label: `<span title="${f.label}">${f.short}</span>`, num: true, fmt: r => cell(r[f.key], r.n, f)})),
+    {key: 'dis', label: '<span title="model flag ≠ rule flag">M≠R</span>', num: true, fmt: r => r.dis || '<span class="muted">–</span>'}],
+    [...rows, tot], null, {rowAttr: r => r.k === 'Total' ? ' class="emph"' : ''});
+}
+
+function renderFairness() {
+  const vis = visibleRows();
+  document.querySelectorAll('#fair-toggle button').forEach(b => b.classList.toggle('on', b.dataset.v === state.fairView));
+  const mv = state.fairView === 'model';
+  $('rank-title').textContent = mv ? 'Target ÷ model potential by dealer' : 'Target ÷ phase 1 fair target by dealer';
+  $('rank-sub').innerHTML = mv ? `<span class="formula">ratio = target ÷ model potential</span> · band ±${nf(BAND * 100, 0)}% chosen from flag costs (Model page) · click for detail`
+                               : `<span class="formula">ratio = target ÷ (region target × PI share)</span> · phase 1 thresholds ${nf(RULES.UNDER, 2)} / ${nf(RULES.OVER, 2)} · click for detail`;
+  const lo = mv ? 1 - BAND : RULES.UNDER, hi = mv ? 1 + BAND : RULES.OVER;
+  $('lg-rank').innerHTML = `<span><i class="box" style="background:${C.over}"></i>Over-targeted (&gt; ${nf(hi, 2)})</span><span><i class="box" style="background:${C.under}"></i>Under-targeted (&lt; ${nf(lo, 2)})</span><span><i class="box" style="background:${C.ok}"></i>Roughly fair</span>`;
+  const n = aggregate(vis);
+  $('fair-note').textContent = `${vis.length} dealers · model flags ${n.mover + n.munder} · rule flags ${n.over + n.under} · disagree ${n.disagree}`;
+  flagTable($('tbl-flag-prov'), vis, r => r.d.province, provinces, 'Province');
+  flagTable($('tbl-flag-seg'), vis, r => r.d.seg, SEGS.map(s => s.segment_id), 'Segment', k => SEG[k].segment_name);
+  flagTable($('tbl-flag-tier'), vis, r => r.d.tier, ['A', 'B', 'C'], 'Tier');
+  $('lg-fscatter').innerHTML = `<span><i class="dot" style="background:${C.over}"></i>Over-targeted (model)</span><span><i class="dot" style="background:${C.under}"></i>Under-targeted (model)</span><span><i class="dot" style="background:${C.ok}"></i>Within band</span><span><i style="background:#1D1D1F"></i>Fair (target = potential)</span>`;
+  scatterXY($('ch-fscatter'), vis.filter(r => isFinite(r.P)).map(r => ({x: r.P, y: r.T, color: PRIMARY_COLOR[r.mdir === 'none' ? 'ok' : r.mdir],
+    tip: () => `<b>${esc(r.d.name)}</b><br><span class="m">${esc(segName(r.d))}</span><br>Model potential ${fmtTRY(r.P)}<br>Target ${fmtTRY(r.T)} (${fmtX(r.mratio)})<br>Rule ratio ${fmtX(r.ratio)}`,
+    onClick: () => openDetail(r.d.id)})),
+    {xLabel: 'Model potential (TRY, selected period)', yLabel: 'Actual target (TRY)', lines: [
+      {k: 1, color: C.text, dash: '5 4', label: 'fair'}, {k: 1 + BAND, color: C.over, dash: '3 3', label: '+' + nf(BAND * 100, 0) + '%'}, {k: 1 - BAND, color: C.under, dash: '3 3', label: '−' + nf(BAND * 100, 0) + '%'}]});
+  rankChart($('ch-rank'), $('ch-rank-axis'), vis, mv ? {
+    val: r => r.mratio, lo, hi,
+    tip: r => `<b>${esc(r.d.name)}</b><br><span class="m">${esc(r.d.district)} · ${esc(segName(r.d))}</span><br>Target ${fmtTRY(r.T)}<br>Model potential ${fmtTRY(r.P)}<br>Ratio ${fmtX(r.mratio)} · rule ${fmtX(r.ratio)}`
+  } : {
+    val: r => r.ratio, lo, hi,
+    tip: r => `<b>${esc(r.d.name)}</b><br><span class="m">${esc(r.d.district)}, ${esc(r.d.province)} · Tier ${r.d.tier}</span><br>Target ${fmtTRY(r.T)}<br>Phase 1 fair target ${fmtTRY(r.fair)}<br>Ratio ${fmtX(r.ratio)} · model ${fmtX(r.mratio)}`
+  });
+}
+
+function renderSegments() {
+  const vis = visibleRows();
+  $('seg-cards').innerHTML = SEGS.map(sg => {
+    const rs = vis.filter(r => r.d.seg === sg.segment_id), a = aggregate(rs);
+    const gap = median(rs.map(r => r.mgapPct).filter(isFinite));
+    const flagged = rs.length ? rs.filter(r => r.mdir !== 'none').length / rs.length : NaN;
+    return `<div class="card segcard${state.segment === sg.segment_id ? ' sel' : ''}" data-seg="${sg.segment_id}" style="border-top-color:${sg.color}">
+      <div class="sid">${sg.segment_id}</div><h3>${esc(sg.segment_name)}</h3>
+      <dl><dt>Dealers</dt><dd>${rs.length}</dd><dt>Households</dt><dd>${nf(sum(rs, r => r.d.hh) / 1e3, 0)}k</dd>
+      <dt>Actual</dt><dd>${fmtTRY(a.A)}</dd><dt>Model potential</dt><dd>${fmtTRY(a.P)}</dd><dt>Target</dt><dd>${fmtTRY(a.T)}</dd>
+      <dt>Median gap</dt><dd>${fmtSPct(gap)}</dd><dt>Flagged (model)</dt><dd>${fmtPct(flagged, 0)}</dd></dl>
+      <div class="act"><b>Action:</b> ${esc(sg.action)}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.segcard').forEach(c => c.addEventListener('click', () => { state.segment = state.segment === c.dataset.seg ? '' : c.dataset.seg; update(); }));
+  stripChart($('ch-seggap'), vis);
+  const avg = k => sum(D, d => d[k]) / D.length;
+  const feats = [['Catchment households', s => Math.exp(s.profile.log_households_c), nf(Math.exp(sum(D, d => Math.log(d.hh)) / D.length), 0), v => nf(v, 0)],
+                 ['Income index', s => s.profile.income_index, nf(avg('inc'), 0), v => nf(v, 0)],
+                 ['New homes / 1,000 hh (12m)', s => s.profile.new_housing_per_1000hh, nf(sum(D, d => d.nh / d.hh * 1000) / D.length, 1), v => nf(v, 1)],
+                 ['Rivals / 10k hh', s => s.profile.rival_stores_per_10k_hh, nf(avg('rd'), 2), v => nf(v, 2)],
+                 ['Household size', s => s.profile.avg_household_size, nf(avg('hhs'), 2), v => nf(v, 2)],
+                 ['Urban share', s => s.profile.urban_flag, fmtPct(avg('urban'), 0), v => fmtPct(v, 0)]];
+  $('tbl-segprof').innerHTML = `<thead><tr><th>Feature</th>${SEGS.map(s => `<th class="r" title="${esc(s.segment_name)}">${s.segment_id}</th>`).join('')}<th class="r">All</th></tr></thead><tbody>` +
+    feats.map(([l, f, all, fm]) => `<tr><td>${l}</td>${SEGS.map(s => `<td class="r num">${fm(f(s))}</td>`).join('')}<td class="r num muted">${all}</td></tr>`).join('') +
+    `<tr><td>Name</td>${SEGS.map(s => `<td class="r" style="white-space:normal;font-size:11.5px">${esc(s.segment_name)}</td>`).join('')}<td></td></tr></tbody>`;
+  const cv = MODEL.segments.curve, K = MODEL.segments.k;
+  lineXY($('ch-elbow'), [{pts: cv.map(c => [c.k, c.inertia]), color: C.actual, markers: true, tip: p => `k = ${p[0]}<br>Inertia ${nf(p[1], 0)}`}],
+    {xTicks: cv.map(c => c.k), xFmt: v => v, yFmt: v => nf(v, 0), vlines: [{x: K, label: 'chosen k = ' + K}], xLabel: 'number of segments k', y0: 0});
+  lineXY($('ch-sil'), [{pts: cv.map(c => [c.k, c.silhouette]), color: C.actual, markers: true, tip: p => `k = ${p[0]}<br>Silhouette ${nf(p[1], 3)}`}],
+    {xTicks: cv.map(c => c.k), xFmt: v => v, yFmt: v => nf(v, 2), vlines: [{x: K, label: 'chosen k = ' + K}], xLabel: 'number of segments k'});
+  $('k-reason').textContent = MODEL.segments.reason;
+}
+
+function renderModel() {
+  const t = MODEL.test, names = {model: 'Model (' + MODEL.selection.chosen + ')', baseline_phase1_rule: 'Baseline a: phase 1 rule', baseline_peer_average: 'Baseline b: peer average'};
+  const cols = [['row_MAE_log', 'Row MAE (log)', v => nf(v, 3), 'min'], ['row_R2_log', 'Row R² (log)', v => nf(v, 3), 'max'],
+                ['WAPE', 'Dealer WAPE', v => fmtPct(v), 'min'], ['MAE_TRY', 'Dealer MAE', v => fmtTRY(v), 'min'],
+                ['R2', 'Dealer R²', v => nf(v, 3), 'max'], ['within_15pct', 'Dealers within ±15%', v => fmtPct(v, 0), 'max']];
+  const keys = Object.keys(names);
+  const best = Object.fromEntries(cols.map(([k, , , dir]) => [k, (dir === 'min' ? Math.min : Math.max)(...keys.map(m => t[m][k]))]));
+  $('tbl-metrics').innerHTML = `<thead><tr><th>Held-out test</th>${cols.map(c => `<th class="r">${c[1]}</th>`).join('')}</tr></thead><tbody>` +
+    keys.map(m => `<tr${m === 'model' ? ' class="emph"' : ''}><td>${esc(names[m])}</td>${cols.map(([k, , f]) => `<td class="r num${t[m][k] === best[k] ? ' best' : ''}">${f(t[m][k])}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('model-sub').innerHTML = `Row level: dealer × month × category, log scale · decision level: dealer 6-month totals in TRY · ${MODEL.split.test_dealers} unseen dealers × ${MODEL.split.test_months[0]} … ${MODEL.split.test_months[1]}`;
+  $('model-verdict').innerHTML = (MODEL.beats ? '<b>The model beats both baselines on held-out data</b> (row MAE and dealer WAPE). ' : '<b>The model does not beat both baselines on every metric</b> – reported as is, no tuning on the test set. ') +
+    `Chosen by time-ordered, dealer-grouped CV inside the training data (${MODEL.selection.folds.n} folds); the test set was opened once on ${esc(MODEL.evaluated_at.replace('T', ' '))}. Best in each column in red.`;
+  scatterXY($('ch-pva'), MODEL.test_scatter.map(p => ({x: p.pred, y: p.actual, color: Math.abs(p.actual / p.pred - 1) <= 0.15 ? C.ok : C.actual,
+    tip: `<b>${esc(p.name)}</b><br>Model ${fmtTRY(p.pred)}<br>Actual ${fmtTRY(p.actual)} (${fmtSPct(p.actual / p.pred - 1)})`})),
+    {xLabel: 'Model prediction (TRY, 6 months)', yLabel: 'Actual (TRY)', lines: [{k: 1, color: C.text, dash: '5 4', label: 'perfect'}, {k: 1.15, color: C.gray, dash: '3 3'}, {k: 0.85, color: C.gray, dash: '3 3'}]});
+  const label = {log_households_c: 'Catchment households (log)', category: 'Category', income_index: 'Income index', avg_temp_c: 'Temperature (°C)',
+                 rival_stores_per_10k_hh: 'Rivals / 10k hh', avg_household_size: 'Household size', new_housing_lag1_3_per_1000hh: 'New homes, lag 1–3m',
+                 new_housing_12m_per_1000hh: 'New homes, 12m', month_of_year: 'Month of year', urban_flag: 'Urban flag'};
+  hbars($('ch-imp'), MODEL.importance.map(r => ({label: label[r.feature] || r.feature, value: r.importance, color: r.importance > 0.02 ? C.actual : C.gray,
+    tip: `<b>${esc(label[r.feature] || r.feature)}</b><br>+${nf(r.importance, 4)} MAE (log) when shuffled<br><span class="m">± ${nf(r.sd, 4)} over 10 repeats</span>`})), {fmt: v => nf(v, 3), ml: 150});
+  const cc = MODEL.band.curve, cost = MODEL.band.costs_try;
+  $('cost-sub').innerHTML = `Expected cost per dealer (TRY) of flagging at band ±b · review ₺${nf(cost.review_per_flag)}, missed over-target ₺${nf(cost.missed_over)}, missed under-target ₺${nf(cost.missed_under)} · chosen <b>±${nf(BAND * 100, 0)}%</b> (lowest)`;
+  lineXY($('ch-cost'), [
+    {pts: cc.map(c => [c.band, c.review]), color: C.gray, w: 1.6},
+    {pts: cc.map(c => [c.band, c.missed_over]), color: C.pot, w: 1.6},
+    {pts: cc.map(c => [c.band, c.missed_under]), color: C.under, w: 1.6},
+    {pts: cc.map(c => [c.band, c.total]), color: C.actual, w: 2.8}],
+    {xFmt: v => nf(v * 100, 0) + '%', yFmt: v => nf(v / 1000, 0) + 'k', vlines: [{x: BAND, label: 'chosen ±' + nf(BAND * 100, 0) + '%'}], xLabel: 'band b (flag if target ÷ potential outside 1 ± b)', y0: 0, height: 250, yLabel: '₺ per dealer'});
+  const pd = MODEL.pdp, pdDefs = [
+    ['Income index', [{k: 'income_index', c: C.actual}], v => nf(v, 0)],
+    ['New homes per 1,000 hh (lag 1–3m)', [{k: 'new_housing_lag1_3_per_1000hh', c: C.actual}], v => nf(v, 1)],
+    ['Rival stores per 10k hh', [{k: 'rival_stores_per_10k_hh', c: C.actual}], v => nf(v, 1)],
+    ['Temperature °C (AC vs other)', [{k: 'avg_temp_c (Air conditioner)', c: C.actual}, {k: 'avg_temp_c (other categories)', c: C.gray, dash: '4 3'}], v => nf(v, 0)]];
+  $('pd-grid').innerHTML = pdDefs.map((p, i) => `<div><div class="muted" style="font-weight:600;color:var(--text);margin-bottom:2px">${p[0]}</div><div class="chart" id="pd-${i}"></div></div>`).join('');
+  pdDefs.forEach(([, ss, fx], i) => lineXY($('pd-' + i), ss.map(s => ({pts: pd[s.k].x.map((x, j) => [x, pd[s.k].y[j]]), color: s.c, dash: s.dash || ''})), {height: 170, xFmt: fx, yFmt: v => nf(v, 1), ml: 40}));
+  const errItems = (list, lab) => list.map(e => ({label: lab ? lab(e.key) : e.key, value: e.bias_pct, color: e.bias_pct >= 0 ? C.actual : C.under,
+    tip: `<b>${esc(e.key)}</b><br>Actual ${fmtTRY(e.actual)}<br>Model ${fmtTRY(e.pred)}<br>Bias ${fmtSPct(e.bias_pct)} · MAE(log) ${nf(e.mae_log, 3)}`}));
+  hbars($('ch-errseg'), errItems(MODEL.segments.test_errors_by_segment), {fmt: v => fmtSPct(v), ml: 190});
+  hbars($('ch-errcat'), errItems(MODEL.errors.category), {fmt: v => fmtSPct(v), ml: 190});
+  renderTable($('tbl-misses'), [
+    {key: 'i', label: '#', fmt: (r, i) => i + 1},
+    {key: 'dealer_name', label: 'Dealer', fmt: r => `<b>${esc(r.dealer_name)}</b> <span class="muted">${r.dealer_id} · ${esc(r.district)}</span>`},
+    {key: 'actual_try', label: 'Actual', num: true, fmt: r => fmtTRY(r.actual_try)},
+    {key: 'model_try', label: 'Model', num: true, fmt: r => fmtTRY(r.model_try)},
+    {key: 'pct_err', label: 'Actual ÷ model − 1', num: true, fmt: r => `<span class="${r.pct_err > 0 ? 'gap-pos' : 'gap-neg'}">${fmtSPct(r.pct_err)}</span>`},
+    {key: 'likely_reason', label: 'Likely reason', cls: 'wrap'},
+  ], MODEL.top_misses, null);
+}
+
+function renderDealers() {
+  const q = search.trim().toLocaleLowerCase('tr');
+  const rows = visibleRows().filter(r => !q || [r.d.name, r.d.district, r.d.province, r.d.id, r.d.rep, segName(r.d)].some(s => s.toLocaleLowerCase('tr').includes(q)));
+  $('dealer-count').textContent = `${rows.length} of ${D.length} dealers`;
+  const others = r => r.flags.filter(k => !['mover', 'munder', 'over', 'under'].includes(k));
+  const rr = () => renderTable($('dealer-table'), [
+    {key: 'name', label: 'Dealer', sortVal: r => r.d.name, fmt: r => `<b>${esc(r.d.name)}</b> <span class="muted">${r.d.id}</span>`},
+    {key: 'district', label: 'District', sortVal: r => r.d.district, fmt: r => `${esc(r.d.district)} <span class="muted">${esc(r.d.province)}</span>`},
+    {key: 'seg', label: 'Segment', sortVal: r => r.d.seg, fmt: r => esc(segName(r.d))},
+    {key: 'tier', label: 'Tier', sortVal: r => r.d.tier, fmt: r => r.d.tier},
+    {key: 'T', label: 'Target', num: true, fmt: r => fmtTRY(r.T)},
+    {key: 'A', label: 'Actual', num: true, fmt: r => fmtTRY(r.A)},
+    {key: 'att', label: 'Attain.', num: true, fmt: r => fmtPct(r.att)},
+    {key: 'P', label: 'Model pot.', num: true, fmt: r => fmtTRY(r.P)},
+    {key: 'mgap', label: 'Gap', num: true, fmt: r => `<span class="${r.mgap > 0 ? 'gap-pos' : 'gap-neg'}">${r.mgap > 0 ? '+' : '−'}${fmtTRY(Math.abs(r.mgap))}</span>`},
+    {key: 'mgapPct', label: 'Gap %', num: true, fmt: r => fmtSPct(r.mgapPct, 0)},
+    {key: 'fair', label: 'P1 fair tgt', num: true, title: 'Phase 1 fair target (potential index share)', fmt: r => fmtTRY(r.fair)},
+    {key: 'peer', label: 'Peer idx', num: true, title: 'Segment peer index (phase 2)', fmt: r => nf(r.peer, 0)},
+    {key: 'peer1', label: 'P1 peer', num: true, title: 'Phase 1 peer index (province + tier)', fmt: r => nf(r.peer1, 0)},
+    {key: 'mf', label: 'Model flag', sortVal: r => r.mdir, fmt: r => dirBadge(r.mdir, 'model')},
+    {key: 'rf', label: 'Rule flag', sortVal: r => r.rdir, fmt: r => dirBadge(r.rdir, 'rule')},
+    {key: 'agree', label: 'Agree', sortVal: r => r.agree ? 1 : 0, fmt: agreeMark},
+    {key: 'oth', label: 'Other flags', sortVal: r => others(r).length, fmt: r => badges(others(r), '<span class="muted">–</span>')},
+  ], rows, sorts.dealer, {rerender: rr, rowAttr: r => ` class="click" data-id="${r.d.id}"`, onRow: openDetail});
+  rr();
+}
+
+function renderMethod() {
+  const w = WEIGHTS, R = RULES, sel = MODEL.selection, b = MODEL.band;
+  const dropped = Object.entries(MODEL.dropped).map(([k, v]) => `<li><code>${esc(k)}</code> – ${esc(v)}</li>`).join('');
+  const feats = MODEL.features.map(f => `<code>${esc(f)}</code>`).join(', ');
+  $('meth').innerHTML = `
+  <div class="card">
+    <h4>Model potential (phase 2)</h4>
+    <p>What a dealer's catchment should sell at <b>average dealer quality</b>: a HistGradientBoosting / Ridge model trained on catchment + calendar features, predicting <span class="formula">log1p(real sales)</span> at dealer × month × category grain (real = actual ÷ CPI × 100; nominal potential = prediction × CPI). Log households is an exposure offset, so the model learns sales per household and scales to any catchment size.</p>
+    <p><b>Features:</b> ${feats}.</p>
+    <p><b>Dropped</b> (known only after the outcome, identifies the dealer, or would copy the target):</p><ul>${dropped}</ul>
+    <h4>Split – set aside first, used once</h4>
+    <span class="eq">test  = last 6 months (${MODEL.split.test_months.join(' … ')}) × ${MODEL.split.test_dealers} dealers held out entirely
+train = first 18 months (${MODEL.split.train_months.join(' … ')}) × ${MODEL.split.train_dealers} other dealers
+never shuffled · lock file written when the test set is opened</span>
+    <p class="muted">Catchment features are unique per dealer, so testing on later months of the same dealers would let the model memorise each dealer's quality. Potential must work for a dealer the model has never seen.</p>
+    <h4>Model choice</h4>
+    <p>Candidates: Ridge (one-hot category / month) and HistGradientBoosting (min_samples_leaf ≥ 150, depth ≤ 5) chosen by forward-chaining, dealer-grouped CV inside the training set only (${sel.folds.n} folds: 5 dealer groups × cut-offs at months ${sel.folds.cutoffs_month_idx.join(', ')}). Chosen: <b>${esc(sel.chosen)}</b>. Baselines on the same test set: (a) phase 1 rule – regional real sales × PI share; (b) peer average – province × category real sales per household × households.</p>
+    <h4>Dashboard potential = cross-fitted</h4>
+    <p>Every dealer's potential comes from a model that never saw that dealer (GroupKFold by dealer, 5 folds, all 24 months). With a brand filter, potential is split by the national brand share per category.</p>
+    <h4>Phase 1 potential index (kept for comparison)</h4>
+    <span class="eq">PI = 100 × (${nf(w.households, 2)} n(households) + ${nf(w.income, 2)} n(income) + ${nf(w.housing, 2)} n(new housing) + ${nf(w.rivals_inv, 2)} (1 − n(rival density)))
+fair target = region Σ target × PI ÷ region Σ PI</span>
+  </div>
+  <div class="card">
+    <h4>Flags</h4>
+    <table><thead><tr><th>Flag</th><th>Rule</th></tr></thead><tbody>
+      <tr><td>${badge('mover')}</td><td>target ÷ model potential &gt; 1 + ${nf(BAND, 2)}</td></tr>
+      <tr><td>${badge('munder')}</td><td>target ÷ model potential &lt; 1 − ${nf(BAND, 2)}</td></tr>
+      <tr><td>${badge('over')}</td><td>target ÷ phase 1 fair target &gt; ${nf(R.OVER, 2)}</td></tr>
+      <tr><td>${badge('under')}</td><td>target ÷ phase 1 fair target &lt; ${nf(R.UNDER, 2)}</td></tr>
+      <tr><td>${badge('chronic')}</td><td>monthly attainment &lt; ${nf(R.CHRONIC_ATT * 100, 0)}% in ≥ ${R.CHRONIC_MIN} of the last ${R.CHRONIC_WINDOW} months</td></tr>
+      <tr><td>${badge('underpen')}</td><td>segment peer index &lt; ${R.UNDERPEN} (phase 1: province + tier peers)</td></tr>
+      <tr><td>${badge('outperf')}</td><td>attainment &gt; ${nf(R.OUTPERF_ATT * 100, 0)}% AND rule under-targeted</td></tr>
+    </tbody></table>
+    <h4>Band from costs, not 0.5</h4>
+    <p>Each flag costs a review (₺${nf(b.costs_try.review_per_flag)}); a missed over-target costs ₺${nf(b.costs_try.missed_over)} (demotivated dealer, lost bonus trust, churn risk); a missed under-target ₺${nf(b.costs_try.missed_under)} (overpaid bonuses). Assuming ${nf(b.priors.over * 100, 0)}% / ${nf(b.priors.under * 100, 0)}% of targets are mis-set and using the held-out dealer-level error distribution (sd ${nf(b.error_distribution.sd_log, 2)} log), the expected cost per dealer is lowest at <b>±${nf(BAND * 100, 0)}%</b>. Sensitivity: ${b.sensitivity.map(s => `review ₺${nf(s.review_cost / 1000, 0)}k → ±${nf(s.best_band * 100, 0)}%`).join('; ')}.</p>
+    <h4>Segments (unsupervised)</h4>
+    <p>K-means on standardised catchment features (log households, income, new homes per 1,000 hh, rivals per 10k hh, household size, urban). k = 2…10, n_init = 20. ${esc(MODEL.segments.reason)} New peer index = dealer sales per household ÷ segment median × 100.</p>
+    <h4>Built-in relationships in the dummy data</h4>
+    <ul>
+      <li>Sales ∝ catchment households<sup>0.9</sup> (slightly concave).</li>
+      <li>Income raises sales; strongest for Dishwasher, Air conditioner and TV.</li>
+      <li>New housing (1–3 month lag) raises Refrigerator, Washing machine, Dishwasher, Oven.</li>
+      <li>Rival stores per 10k households lower sales, with a diminishing (log) effect.</li>
+      <li>Larger households raise Washing machine and Refrigerator sales.</li>
+      <li>AC sales rise sharply above ~24°C (province monthly temperature).</li>
+      <li>TV peaks Nov–Dec; CPI inflation ~2.6%/month then ~2.0% (sales deflated with <code>price_index.csv</code>).</li>
+      <li>Districts come from 5 hidden archetypes; dealer quality (sd ≈ 18%) is unobserved; ~15% of targets set too high and ~15% too low; targets never drive sales.</li>
+    </ul>
+    <p class="muted">Dummy data · potential is a benchmark for fair targets, not a forecast · dealer quality is not visible to the model · catchment is static and must be refit when TÜİK data updates.</p>
+  </div>`;
+}
+
+/* ---------- dealer detail ---------- */
+function openDetail(id) {
+  openDealer = id;
+  const r = current.find(x => x.d.id === id), d = r.d;
+  const peersSeg = current.filter(x => x.d.seg === d.seg), peersProv = current.filter(x => x.d.province === d.province);
+  const avgS = f => sum(peersSeg, f) / peersSeg.length, avgP = f => sum(peersProv, f) / peersProv.length;
+  const reasonText = {
+    mover: `Target is ${fmtX(r.mratio)} the model potential (band ±${nf(BAND * 100, 0)}% from flag costs): ${fmtTRY(r.T)} asked vs ${fmtTRY(r.P)} the catchment supports at average dealer quality.`,
+    munder: `Target is only ${fmtX(r.mratio)} the model potential (band ±${nf(BAND * 100, 0)}%): ${fmtTRY(r.T)} asked vs ${fmtTRY(r.P)} the catchment supports.`,
+    over: `Target is ${fmtX(r.ratio)} the phase 1 fair target (threshold &gt; ${nf(RULES.OVER, 2)}×): ${fmtTRY(r.T)} vs ${fmtTRY(r.fair)}.`,
+    under: `Target is ${fmtX(r.ratio)} the phase 1 fair target (threshold &lt; ${nf(RULES.UNDER, 2)}×): ${fmtTRY(r.T)} vs ${fmtTRY(r.fair)}.`,
+    chronic: `Attainment below ${nf(RULES.CHRONIC_ATT * 100, 0)}% in ${r.miss} of the last ${r.wlen} months (threshold ≥ ${RULES.CHRONIC_MIN}).`,
+    underpen: `Sales per household ${fmtTRY(r.sphh)} is ${nf(r.peer, 0)}% of the segment median ${fmtTRY(r.peerMed)} (${esc(segName(d))}, ${r.peerN} dealers; threshold &lt; ${RULES.UNDERPEN}).`,
+    outperf: `Attainment ${fmtPct(r.att)} (&gt; ${nf(RULES.OUTPERF_ATT * 100, 0)}%) on a target only ${fmtX(r.ratio)} of the phase 1 fair target – the target is soft.`,
+  };
+  let reasons = r.flags.map(k => `<li><span class="badge ${FLAG[k].cls}">${FLAG[k].label}</span><span>${reasonText[k]}</span></li>`).join('') ||
+    `<li><span class="badge b-ok">No flags</span><span>Target is ${fmtX(r.mratio)} the model potential and ${fmtX(r.ratio)} the phase 1 fair target, attainment ${fmtPct(r.att)}, segment peer index ${nf(r.peer, 0)} – all within thresholds.</span></li>`;
+  if (!r.agree) reasons += `<li><span class="badge b-ok">Model ≠ rule</span><span>The model says <b>${r.mdir}</b>, the phase 1 rule says <b>${r.rdir}</b>. The model accounts for income × category, housing lags, rival density and climate that the hand-set weights cannot.</span></li>`;
+  if (isFinite(r.aP) && Math.abs(r.aP - 1) > 0.2) reasons += `<li><span class="badge b-outperf">${r.aP > 1 ? 'Above' : 'Below'} potential</span><span>Actual sales are ${fmtSPct(r.aP - 1, 0)} vs the model potential – dealer execution (quality) the catchment cannot explain.</span></li>`;
+
+  const ind = [
+    ['Catchment households', d.hh, x => x.d.hh, v => nf(v, 0)],
+    ['Income index (district)', d.inc, x => x.d.inc, v => nf(v, 0)],
+    ['New homes / 1,000 hh (12m)', d.nh / d.hh * 1000, x => x.d.nh / x.d.hh * 1000, v => nf(v, 1)],
+    ['Rivals per 10k households', d.rd, x => x.d.rd, v => nf(v, 2)],
+    ['Household size', d.hhs, x => x.d.hhs, v => nf(v, 2)],
+    ['Model potential (period)', r.P, x => x.P, v => fmtTRY(v)],
+    ['Sales per household', r.sphh, x => x.sphh, v => fmtTRY(v)],
+    ['Phase 1 potential index', d.pi, x => x.d.pi, v => nf(v, 1)],
+  ];
+  const peerRows = [...peersSeg].sort((a, b) => b.sphh - a.sphh);
+  const rank = peerRows.findIndex(x => x.d.id === d.id) + 1;
+  const shown = peerRows.slice(0, 8); if (!shown.includes(r)) shown.push(r);
+  $('dlg').innerHTML = `
+    <div class="dlg-head"><div><h2 id="detail-name">${esc(d.name)}</h2>
+      <div class="meta">${d.id} · ${esc(d.district)}, ${esc(d.province)} (${esc(d.region)}) · <b>${esc(segName(d))}</b> · ${d.type} · Tier ${d.tier} · ${nf(d.sqm)} m² · since ${d.year} · rep ${esc(d.rep)}</div>
+      <div style="margin-top:6px">${badges(r.flags)}</div></div>
+      <button class="x" id="dlg-close" aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <div class="mini">
+        <div><span>Target</span><b class="num">${fmtTRY(r.T)}</b></div>
+        <div><span>Model potential</span><b class="num" id="detail-pot">${fmtTRY(r.P)}</b></div>
+        <div><span>Actual</span><b class="num">${fmtTRY(r.A)}</b></div>
+        <div><span>Attainment</span><b class="num">${fmtPct(r.att)}</b></div>
+        <div><span>Target ÷ potential</span><b class="num">${fmtX(r.mratio)}</b></div>
+        <div><span>Actual ÷ potential</span><b class="num">${fmtX(r.aP)}</b></div>
+        <div><span>Peer idx (segment)</span><b class="num">${nf(r.peer, 0)}</b></div>
+        <div><span>Phase 1 fair / ratio</span><b class="num">${fmtTRY(r.fair)} · ${fmtX(r.ratio)}</b></div>
+      </div>
+      <p class="muted" style="margin:6px 0 12px">Selected period ${mLong(state.from)} – ${mLong(state.to)} · ${state.brand || 'all brands'} · ${state.cat || 'all categories'}</p>
+      <div class="card" style="margin-bottom:14px"><h3>Flags and reasons</h3><ul class="reasons" id="detail-reasons">${reasons}</ul></div>
+      <div class="grid g2">
+        <div class="card"><h3>Catchment vs segment average</h3><p class="sub">${esc(segName(d))}: ${peersSeg.length} dealers · province average for reference (${esc(d.province)}, ${peersProv.length} dealers)</p>
+          <div class="tbl-wrap"><table><thead><tr><th>Indicator</th><th class="r">Dealer</th><th class="r">Segment avg</th><th class="r">Index</th><th class="r">Province avg</th></tr></thead><tbody>
+          ${ind.map(([l, v, f, fm]) => { const a = avgS(f); return `<tr><td>${l}</td><td class="r num">${fm(v)}</td><td class="r num">${fm(a)}</td><td class="r num" style="color:${v / a >= 1 ? C.text : C.red}">${nf(v / a * 100, 0)}</td><td class="r num muted">${fm(avgP(f))}</td></tr>`; }).join('')}
+          </tbody></table></div></div>
+        <div class="card"><h3>Peers within segment</h3><p class="sub">Ranked by sales per household · this dealer is #${rank} of ${peerRows.length}</p>
+          <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Dealer</th><th class="r">Sales / hh</th><th class="r">Peer idx</th><th class="r">Gap %</th><th>Model</th></tr></thead><tbody>
+          ${shown.map(x => `<tr class="${x === r ? 'me' : ''}"><td class="muted">${peerRows.indexOf(x) + 1}</td><td>${esc(x.d.name)} <span class="muted">${esc(x.d.district)}</span></td><td class="r num">${fmtTRY(x.sphh)}</td><td class="r num">${nf(x.peer, 0)}</td><td class="r num">${fmtSPct(x.mgapPct, 0)}</td><td>${dirBadge(x.mdir, 'model').replace(' (model)', '')}</td></tr>`).join('')}
+          </tbody></table></div></div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="card"><h3>24-month actual vs target vs model potential</h3><p class="sub">${state.brand || 'All brands'} · ${state.cat || 'all categories'} · shaded = selected period</p>
+          <div class="legend"><span><i style="background:#8B1A1A"></i>Actual</span><span><i class="dash"></i>Target</span><span><i class="dots"></i>Model potential</span><span><i class="box" style="background:#F3E3E3;border:1px solid #E3C4C4"></i>Attainment %</span></div>
+          <div class="chart" id="ch-detail"></div></div>
+        <div class="card"><h3>Category mix</h3><p class="sub">Share of actual sales (bar) vs share of target (thin gray) · attainment per category</p><div class="chart" id="ch-mix"></div></div>
+      </div>
+    </div>`;
+  $('modal').classList.add('open');
+  $('dlg-close').onclick = closeDetail;
+  const ser = getSeries()[r.i];
+  trendChart($('ch-detail'), 0, NM - 1, ser.T, ser.A, {shade: [state.from, state.to], height: 250, pot: getPot()[r.i]});
+  const bi = state.brand ? [DATA.brands.indexOf(state.brand)] : [...Array(NB).keys()];
+  const entry = DATA.series[r.i];
+  const cats = DATA.cats.map((cat, c) => { let T_ = 0, A_ = 0; for (const b of bi) for (let m = state.from; m <= state.to; m++) { T_ += entry[b * NCAT + c][0][m]; A_ += entry[b * NCAT + c][1][m]; } return {cat, T: T_, A: A_}; });
+  const sA = sum(cats, c => c.A), sT = sum(cats, c => c.T);
+  cats.forEach(c => { c.as = c.A / sA; c.ts = c.T / sT; c.att = c.A / c.T; });
+  mixChart($('ch-mix'), cats);
+}
+function closeDetail() { $('modal').classList.remove('open'); openDealer = null; }
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeDetail(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+/* ---------- orchestration ---------- */
+const RENDER = {overview: renderOverview, catchment: renderCatchment, fairness: renderFairness, segments: renderSegments, model: renderModel, dealers: renderDealers, method: renderMethod};
+function update() {
+  current = compute(state.from, state.to);
+  const len = state.to - state.from + 1;
+  prev = state.from - len >= 0 ? compute(state.from - len, state.from - 1) : null;
+  syncFilters();
+  const n = visibleRows().length;
+  $('selinfo').innerHTML = `<b style="color:var(--text)">${n}</b> of ${D.length} dealers · ${mLabel(state.from)} – ${mLabel(state.to)} (${len} mo)`;
+  RENDER[state.page]();
+  if (openDealer) openDetail(openDealer);
+}
+function setPage(p) {
+  state.page = p;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('active', s.id === 'page-' + p));
+  RENDER[p]();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setPage(b.dataset.page)));
+document.querySelectorAll('#fair-toggle button').forEach(b => b.addEventListener('click', () => { state.fairView = b.dataset.v; renderFairness(); }));
+$('dealer-search').addEventListener('input', e => { search = e.target.value; renderDealers(); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { RENDER[state.page](); if (openDealer) openDetail(openDealer); }, 150); });
+
+initFilters();
+$('foot').textContent = `Dummy data for a course assignment · ${D.length} dealers · ${DATA.districts.length} districts · ${NM} months · model ${MODEL.selection.chosen} · built ${DATA.built} · M = million, Mr = milyar (billion) TRY`;
+update();
+</script>
+</body>
+</html>

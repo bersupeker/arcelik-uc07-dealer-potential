@@ -1,0 +1,1423 @@
+{
+  "split": {
+    "train_dealers": 96,
+    "test_dealers": 24,
+    "train_months": [
+      "2024-11",
+      "2026-04"
+    ],
+    "test_months": [
+      "2026-05",
+      "2026-10"
+    ],
+    "train_rows": 12096,
+    "test_rows": 1008
+  },
+  "features": [
+    "log_households_c",
+    "income_index",
+    "new_housing_12m_per_1000hh",
+    "new_housing_lag1_3_per_1000hh",
+    "rival_stores_per_10k_hh",
+    "avg_household_size",
+    "urban_flag",
+    "avg_temp_c",
+    "month_of_year",
+    "category"
+  ],
+  "dropped": {
+    "dealer_id": "identifier - would let the model memorise dealers",
+    "dealer_name": "identifier",
+    "target_try": "set by sales management; potential would copy the target",
+    "units": "known only after the sale (outcome)",
+    "actual_try": "the outcome itself",
+    "attainment": "derived from actual sales (outcome)",
+    "peer_index": "derived from actual sales (outcome)",
+    "sales_per_household": "derived from actual sales (outcome)",
+    "phase1_flags": "derived from actual sales and targets",
+    "phase1_potential_index": "hand-set heuristic we want to replace; would leak the old answer",
+    "phase1_fair_target": "derived from targets",
+    "tier": "store size class - a dealer decision, not catchment; proxies dealer identity",
+    "store_sqm": "used only to split the district catchment, not as a feature",
+    "sales_rep": "organisational, not catchment",
+    "dealer_type": "dealer decision, not catchment",
+    "opening_year": "dealer attribute, not catchment",
+    "brand": "potential is modelled for both brands together"
+  },
+  "selection": {
+    "chosen": "HGB(depth=5, lr=0.1, leaf=150)",
+    "config": {
+      "model": "hgb",
+      "max_depth": 5,
+      "learning_rate": 0.1,
+      "min_samples_leaf": 150,
+      "max_iter": 400
+    },
+    "smearing_factor": 1.0055298846146583,
+    "selected_at": "2026-12-03T20:05:44",
+    "folds": {
+      "n": 15,
+      "dealer_groups": 5,
+      "cutoffs_month_idx": [
+        9,
+        12,
+        15
+      ],
+      "validation_window": 3
+    }
+  },
+  "cv": [
+    {
+      "config": "HGB(depth=5, lr=0.1, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1810640708616122,
+      "cv_dealer_WAPE": 0.158994167042131,
+      "cv_dealer_WAPE_sd": 0.02928171834261669
+    },
+    {
+      "config": "HGB(depth=5, lr=0.05, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.18160872304601636,
+      "cv_dealer_WAPE": 0.15789028821024148,
+      "cv_dealer_WAPE_sd": 0.029737070167716744
+    },
+    {
+      "config": "HGB(depth=3, lr=0.1, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1831101145190642,
+      "cv_dealer_WAPE": 0.16387874334332136,
+      "cv_dealer_WAPE_sd": 0.02934575186689679
+    },
+    {
+      "config": "HGB(depth=5, lr=0.1, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1846554167054375,
+      "cv_dealer_WAPE": 0.15988614819055785,
+      "cv_dealer_WAPE_sd": 0.02826928935448051
+    },
+    {
+      "config": "HGB(depth=3, lr=0.05, leaf=150)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1849368322047567,
+      "cv_dealer_WAPE": 0.16374539264987314,
+      "cv_dealer_WAPE_sd": 0.030741237663749366
+    },
+    {
+      "config": "HGB(depth=5, lr=0.05, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.18730027479991157,
+      "cv_dealer_WAPE": 0.15825804862410234,
+      "cv_dealer_WAPE_sd": 0.032123171936168114
+    },
+    {
+      "config": "HGB(depth=3, lr=0.1, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.18748366202529546,
+      "cv_dealer_WAPE": 0.15985311647977477,
+      "cv_dealer_WAPE_sd": 0.03210323871909812
+    },
+    {
+      "config": "HGB(depth=3, lr=0.05, leaf=400)",
+      "model": "hgb",
+      "cv_row_MAE_log": 0.1903869095751878,
+      "cv_dealer_WAPE": 0.15832690681772923,
+      "cv_dealer_WAPE_sd": 0.03297189789872153
+    },
+    {
+      "config": "Ridge(alpha=10.0)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.24816321807141434,
+      "cv_dealer_WAPE": 0.14887278420837327,
+      "cv_dealer_WAPE_sd": 0.0312890939379418
+    },
+    {
+      "config": "Ridge(alpha=1.0)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.2492157005358297,
+      "cv_dealer_WAPE": 0.1488774882392427,
+      "cv_dealer_WAPE_sd": 0.031296688360900764
+    },
+    {
+      "config": "Ridge(alpha=0.1)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.24935606382758901,
+      "cv_dealer_WAPE": 0.14888745420808572,
+      "cv_dealer_WAPE_sd": 0.031304545136336584
+    },
+    {
+      "config": "Ridge(alpha=100.0)",
+      "model": "ridge",
+      "cv_row_MAE_log": 0.24964329367109597,
+      "cv_dealer_WAPE": 0.15113892375428303,
+      "cv_dealer_WAPE_sd": 0.03083626729542455
+    }
+  ],
+  "test": {
+    "model": {
+      "row_MAE_log": 0.22884182057577054,
+      "row_R2_log": 0.9050121285825389,
+      "WAPE": 0.23906675182272635,
+      "MAE_TRY": 45201394.25365012,
+      "R2": 0.7078742694881746,
+      "within_15pct": 0.4583333333333333
+    },
+    "baseline_phase1_rule": {
+      "row_MAE_log": 0.3452451894520602,
+      "row_R2_log": 0.7625051703770843,
+      "WAPE": 0.26431497953074445,
+      "MAE_TRY": 49975186.870711006,
+      "R2": 0.6880382369225133,
+      "within_15pct": 0.4583333333333333
+    },
+    "baseline_peer_average": {
+      "row_MAE_log": 0.3696291180849635,
+      "row_R2_log": 0.7438093914738275,
+      "WAPE": 0.3157478925709913,
+      "MAE_TRY": 59699832.23532375,
+      "R2": 0.5673610743748427,
+      "within_15pct": 0.125
+    }
+  },
+  "model_beats_baselines": true,
+  "test_evaluated_at": "2026-12-03T20:05:45",
+  "importance": [
+    {
+      "feature": "category",
+      "importance": 0.3924081389847986,
+      "sd": 0.011797782826903289
+    },
+    {
+      "feature": "log_households_c",
+      "importance": 0.38607031414081827,
+      "sd": 0.006168910017110911
+    },
+    {
+      "feature": "income_index",
+      "importance": 0.16121292557369551,
+      "sd": 0.0072944253059150435
+    },
+    {
+      "feature": "avg_temp_c",
+      "importance": 0.08590129691837663,
+      "sd": 0.006226934959678809
+    },
+    {
+      "feature": "rival_stores_per_10k_hh",
+      "importance": 0.047928759959514046,
+      "sd": 0.003861296185631841
+    },
+    {
+      "feature": "new_housing_lag1_3_per_1000hh",
+      "importance": 0.004896209111366831,
+      "sd": 0.0008418353924491391
+    },
+    {
+      "feature": "avg_household_size",
+      "importance": 0.004280597891903412,
+      "sd": 0.0010719389537581009
+    },
+    {
+      "feature": "month_of_year",
+      "importance": 0.0030354840046310392,
+      "sd": 0.000760559196532127
+    },
+    {
+      "feature": "new_housing_12m_per_1000hh",
+      "importance": 0.002407911078969818,
+      "sd": 0.0008225506795252132
+    },
+    {
+      "feature": "urban_flag",
+      "importance": -7.593496286896762e-05,
+      "sd": 0.00019985091120604042
+    }
+  ],
+  "pdp": {
+    "income_index": {
+      "x": [
+        68.0,
+        76.28571428571429,
+        84.57142857142857,
+        92.85714285714286,
+        101.14285714285714,
+        109.42857142857143,
+        117.71428571428572,
+        126.0,
+        134.28571428571428,
+        142.57142857142858,
+        150.85714285714286,
+        159.14285714285717,
+        167.42857142857144,
+        175.71428571428572,
+        184.0
+      ],
+      "y": [
+        14.018415671451768,
+        14.13223897618361,
+        14.234365679107455,
+        14.294607802915236,
+        14.333627884426454,
+        14.345385554003661,
+        14.414115101196018,
+        14.550935200062872,
+        14.552205920531007,
+        14.566240685745166,
+        14.541267843649315,
+        14.53973710799727,
+        14.654396562192368,
+        14.661570825807313,
+        14.70393077827119
+      ]
+    },
+    "new_housing_lag1_3_per_1000hh": {
+      "x": [
+        0.41555773450996875,
+        0.5706778848878572,
+        0.7257980352657456,
+        0.8809181856436341,
+        1.0360383360215226,
+        1.1911584863994111,
+        1.3462786367772994,
+        1.501398787155188,
+        1.6565189375330764,
+        1.811639087910965,
+        1.9667592382888535,
+        2.1218793886667418,
+        2.2769995390446303,
+        2.4321196894225183,
+        2.587239839800407
+      ],
+      "y": [
+        14.302526071588652,
+        14.356689986531105,
+        14.375177753776693,
+        14.355880253727694,
+        14.367365058489083,
+        14.339424676613836,
+        14.38697254325533,
+        14.387068770641497,
+        14.418485974706913,
+        14.438301466860175,
+        14.43467718392663,
+        14.423038767734228,
+        14.450210025302097,
+        14.455835236299189,
+        14.460341785652872
+      ]
+    },
+    "rival_stores_per_10k_hh": {
+      "x": [
+        0.6428103669241926,
+        0.880399143051393,
+        1.1179879191785935,
+        1.355576695305794,
+        1.5931654714329944,
+        1.8307542475601948,
+        2.068343023687395,
+        2.3059317998145956,
+        2.543520575941796,
+        2.7811093520689965,
+        3.018698128196197,
+        3.2562869043233973,
+        3.4938756804505977,
+        3.731464456577798,
+        3.9690532327049985
+      ],
+      "y": [
+        14.558702646710255,
+        14.528147601612268,
+        14.494026135616924,
+        14.45787415476038,
+        14.386479423739834,
+        14.38725140284135,
+        14.377473634461579,
+        14.38034181449423,
+        14.317173866035493,
+        14.267785362378731,
+        14.295650540451799,
+        14.249671432710212,
+        14.271930322985124,
+        14.214914051012467,
+        14.105059766187553
+      ]
+    },
+    "avg_temp_c (Air conditioner)": {
+      "x": [
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0,
+        21.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0
+      ],
+      "y": [
+        13.4563409722658,
+        13.445592577093374,
+        13.434185939124651,
+        13.443222928066744,
+        13.441649513461915,
+        13.440463518187489,
+        13.467339379837574,
+        13.45989804233262,
+        13.472157448088474,
+        13.47286065615807,
+        13.459421314370504,
+        13.463047396441706,
+        13.440336063483434,
+        13.436169410691754,
+        13.58692109554009,
+        14.146222439565163,
+        15.184717076711493,
+        15.374373518197684,
+        15.937260101721645,
+        16.017182173192896,
+        16.131630382486986,
+        16.131630382486986
+      ]
+    },
+    "avg_temp_c (other categories)": {
+      "x": [
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0,
+        21.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0
+      ],
+      "y": [
+        14.89397301345973,
+        14.887427506964933,
+        14.88784530465844,
+        14.897040750399325,
+        14.896542839776478,
+        14.89912837182181,
+        14.903220052799684,
+        14.903480908095103,
+        14.9139470597999,
+        14.926310629801053,
+        14.94959951369781,
+        14.95678995106568,
+        14.957405642844117,
+        14.966646758913807,
+        15.025632273924886,
+        15.027278648495068,
+        15.06254119418883,
+        15.033958238744344,
+        15.034503301747751,
+        15.051408799405571,
+        15.063037725256335,
+        15.063037725256335
+      ]
+    },
+    "log_households_c": {
+      "x": [
+        10.151800976364413,
+        10.285999917863812,
+        10.420198859363209,
+        10.554397800862606,
+        10.688596742362005,
+        10.822795683861404,
+        10.956994625360801,
+        11.091193566860198,
+        11.225392508359597,
+        11.359591449858996,
+        11.493790391358393,
+        11.62798933285779,
+        11.76218827435719,
+        11.896387215856588,
+        12.030586157355986
+      ],
+      "y": [
+        13.490468630114762,
+        13.643591758428403,
+        13.83254908092983,
+        13.953923135632824,
+        14.077306439178804,
+        14.106408624263251,
+        14.284815434615425,
+        14.423754512789538,
+        14.484371592378434,
+        14.571432001153621,
+        14.622808012362674,
+        14.784217567302647,
+        14.924853867586839,
+        15.064074128128182,
+        15.256638996385847
+      ]
+    }
+  },
+  "by_category_slopes": {
+    "Refrigerator": {
+      "income": 0.19625903247513932,
+      "housing": 0.09261093094163213,
+      "hh_size": 0.05259099580270681
+    },
+    "Washing machine": {
+      "income": 0.16259244351672814,
+      "housing": 0.08901465741623442,
+      "hh_size": 0.0949369040690512
+    },
+    "Dishwasher": {
+      "income": 0.9798002130422678,
+      "housing": 0.11561975838687272,
+      "hh_size": -0.05155795644607586
+    },
+    "Oven/Cooker": {
+      "income": 0.4314953754636442,
+      "housing": 0.09114071461363585,
+      "hh_size": -0.007974779713703785
+    },
+    "TV": {
+      "income": 0.6197932960519331,
+      "housing": 0.053560399933877206,
+      "hh_size": -0.07158618655258864
+    },
+    "Air conditioner": {
+      "income": 0.9491856257175495,
+      "housing": 0.008877206061695437,
+      "hh_size": -0.0459007465837623
+    },
+    "Small appliances": {
+      "income": 0.49100300626076515,
+      "housing": -0.004707171947515053,
+      "hh_size": -0.018655937559102467
+    }
+  },
+  "tv_month_pd": {
+    "1": 14.514022063407488,
+    "2": 14.48861114997399,
+    "3": 14.551753493672752,
+    "4": 14.553712151363943,
+    "5": 14.566545559417113,
+    "6": 14.604355074498809,
+    "7": 14.684161652010786,
+    "8": 14.672339953758078,
+    "9": 14.67446993557947,
+    "10": 14.685216250256245,
+    "11": 15.160273206607098,
+    "12": 15.074640146576106
+  },
+  "relationships": [
+    {
+      "relationship": "R1 Households: sales ∝ households^0.9 (slightly concave)",
+      "evidence": "PD elasticity of sales w.r.t. households = 0.86 (built in 0.90)",
+      "pass": true
+    },
+    {
+      "relationship": "R2 Income raises sales, more for Dishwasher / AC / TV",
+      "evidence": "income slope 0.85 (DW/AC/TV) vs 0.26 (Ref/WM/Oven)",
+      "pass": true
+    },
+    {
+      "relationship": "R3 New housing (1–3 month lag) raises white goods only",
+      "evidence": "housing slope 0.097 (Ref/WM/DW/Oven) vs |0.022| (TV/AC/Small)",
+      "pass": true
+    },
+    {
+      "relationship": "R4 Rival density lowers sales, diminishing (log)",
+      "evidence": "direction: PD falls by 0.45 log pts across the range (slope -0.120 low vs -0.124 high density); diminishing shape NOT resolved - model sees a roughly straight decline",
+      "pass": true
+    },
+    {
+      "relationship": "R5 Larger households raise Washing machine & Refrigerator",
+      "evidence": "hh-size slope 0.07 (WM/Ref) vs |0.04| (others)",
+      "pass": true
+    },
+    {
+      "relationship": "R6 AC sales rise strongly above ~24°C",
+      "evidence": "AC: +2.58 log pts from 24°C to ≥29°C vs +0.07 from ≤14°C to 24°C; other cats range 0.18",
+      "pass": true
+    },
+    {
+      "relationship": "R7 TV peaks in November / December",
+      "evidence": "TV Nov–Dec PD +0.52 log pts vs Jan–Oct",
+      "pass": true
+    },
+    {
+      "relationship": "R9 Unobserved dealer quality creates the gaps",
+      "evidence": "corr(test dealer residual, hidden quality) = 0.94; residual sd = 0.27",
+      "pass": true
+    },
+    {
+      "relationship": "R10 Targets do not drive sales (model ignores them)",
+      "evidence": "corr(test dealer residual, hidden target factor) = -0.03",
+      "pass": true
+    }
+  ],
+  "errors": {
+    "province": [
+      {
+        "key": "Adana",
+        "actual": 100150241.0,
+        "pred": 103262590.75863358,
+        "mean_log_resid": -0.01662415728263845,
+        "mae_log": 0.06802118436459463,
+        "bias_pct": -0.030140147906112524
+      },
+      {
+        "key": "Ankara",
+        "actual": 512241996.0,
+        "pred": 502584475.8558203,
+        "mean_log_resid": -0.004457044432531312,
+        "mae_log": 0.12754493372035422,
+        "bias_pct": 0.019215715184466298
+      },
+      {
+        "key": "Antalya",
+        "actual": 754875601.0,
+        "pred": 561020277.9488391,
+        "mean_log_resid": 0.2417055694385842,
+        "mae_log": 0.2451254730899122,
+        "bias_pct": 0.3455406705795385
+      },
+      {
+        "key": "Bursa",
+        "actual": 148727074.0,
+        "pred": 139544212.21415493,
+        "mean_log_resid": 0.04470122613404521,
+        "mae_log": 0.0996065963127501,
+        "bias_pct": 0.06580611005028558
+      },
+      {
+        "key": "Gaziantep",
+        "actual": 305614736.0,
+        "pred": 291263901.74294794,
+        "mean_log_resid": 0.0036622884867113814,
+        "mae_log": 0.1530781758459152,
+        "bias_pct": 0.049270898903624794
+      },
+      {
+        "key": "Konya",
+        "actual": 203402780.0,
+        "pred": 226196460.93411535,
+        "mean_log_resid": -0.10698278207106882,
+        "mae_log": 0.12563358669583796,
+        "bias_pct": -0.10076939683311181
+      },
+      {
+        "key": "İstanbul",
+        "actual": 2242468663.0,
+        "pred": 1682446402.243897,
+        "mean_log_resid": 0.12884725252698684,
+        "mae_log": 0.34875216614918014,
+        "bias_pct": 0.3328618730493853
+      },
+      {
+        "key": "İzmir",
+        "actual": 270303665.0,
+        "pred": 281137967.2971869,
+        "mean_log_resid": -0.05852850074279072,
+        "mae_log": 0.12612186965868405,
+        "bias_pct": -0.03853731461938803
+      }
+    ],
+    "category": [
+      {
+        "key": "Air conditioner",
+        "actual": 672765195.0,
+        "pred": 513596040.2773535,
+        "mean_log_resid": 0.10870168908391326,
+        "mae_log": 0.2691946230218233,
+        "bias_pct": 0.30991117968256043
+      },
+      {
+        "key": "Dishwasher",
+        "actual": 443555656.0,
+        "pred": 373637754.549647,
+        "mean_log_resid": 0.05416905041942149,
+        "mae_log": 0.21330871318492647,
+        "bias_pct": 0.18712750678695866
+      },
+      {
+        "key": "Oven/Cooker",
+        "actual": 389784183.0,
+        "pred": 338742013.88108045,
+        "mean_log_resid": 0.03750495758962327,
+        "mae_log": 0.2028701466376255,
+        "bias_pct": 0.15068154237530895
+      },
+      {
+        "key": "Refrigerator",
+        "actual": 1053777171.0,
+        "pred": 869107788.3935592,
+        "mean_log_resid": 0.09044579649758949,
+        "mae_log": 0.22871509603541884,
+        "bias_pct": 0.21248156451086442
+      },
+      {
+        "key": "Small appliances",
+        "actual": 450035821.0,
+        "pred": 393828775.1404227,
+        "mean_log_resid": 0.03878545675338355,
+        "mae_log": 0.20998693751464373,
+        "bias_pct": 0.1427194999642578
+      },
+      {
+        "key": "TV",
+        "actual": 729588898.0,
+        "pred": 631193325.2076561,
+        "mean_log_resid": 0.040314173392912135,
+        "mae_log": 0.24501749773500128,
+        "bias_pct": 0.1558881706487829
+      },
+      {
+        "key": "Washing machine",
+        "actual": 798277832.0,
+        "pred": 667350591.5458758,
+        "mean_log_resid": 0.07359460505085134,
+        "mae_log": 0.23279972990095477,
+        "bias_pct": 0.19618959226639698
+      }
+    ],
+    "month": [
+      {
+        "key": "2026-05",
+        "actual": 631942959.0,
+        "pred": 529524094.4674517,
+        "mean_log_resid": 0.05830059727353649,
+        "mae_log": 0.21487400417762004,
+        "bias_pct": 0.19341681635007024
+      },
+      {
+        "key": "2026-06",
+        "actual": 719969101.0,
+        "pred": 590640314.2933706,
+        "mean_log_resid": 0.08338508303526282,
+        "mae_log": 0.2370033477974316,
+        "bias_pct": 0.2189636968166584
+      },
+      {
+        "key": "2026-07",
+        "actual": 889883416.0,
+        "pred": 731587701.2184732,
+        "mean_log_resid": 0.0573961060063635,
+        "mae_log": 0.23754022178018297,
+        "bias_pct": 0.21637284841978932
+      },
+      {
+        "key": "2026-08",
+        "actual": 862221959.0,
+        "pred": 716739374.7020633,
+        "mean_log_resid": 0.06706350631857386,
+        "mae_log": 0.2387442889347271,
+        "bias_pct": 0.20297836205581898
+      },
+      {
+        "key": "2026-09",
+        "actual": 703366907.0,
+        "pred": 613400560.3493222,
+        "mean_log_resid": 0.04628945415362647,
+        "mae_log": 0.20906910078317298,
+        "bias_pct": 0.14666818465154874
+      },
+      {
+        "key": "2026-10",
+        "actual": 730400414.0,
+        "pred": 605564243.9649138,
+        "mean_log_resid": 0.06772159217351788,
+        "mae_log": 0.23581995998148864,
+        "bias_pct": 0.2061485156681726
+      }
+    ]
+  },
+  "top_misses": [
+    {
+      "dealer_id": "D008",
+      "dealer_name": "Yıldız Mağazacılık",
+      "district": "Pendik",
+      "actual_try": 618688829.0,
+      "model_try": 341890123.7177359,
+      "pct_err": 0.8096130484037873,
+      "likely_reason": "Unusual catchment (new-housing rate high) - few comparable training dealers"
+    },
+    {
+      "dealer_id": "D018",
+      "dealer_name": "Özdemir Mağazacılık",
+      "district": "Bahçelievler",
+      "actual_try": 278304656.0,
+      "model_try": 170434317.69289413,
+      "pct_err": 0.6329144257289638,
+      "likely_reason": "Typical catchment but sells far more - strong dealer execution the catchment can't show"
+    },
+    {
+      "dealer_id": "D022",
+      "dealer_name": "Duman Dayanıklı Tüketim",
+      "district": "Üsküdar",
+      "actual_try": 161432904.0,
+      "model_try": 102253591.99513821,
+      "pct_err": 0.5787504463185562,
+      "likely_reason": "Unusual catchment (income high) - few comparable training dealers"
+    },
+    {
+      "dealer_id": "D004",
+      "dealer_name": "Tuna Beyaz Eşya",
+      "district": "Esenyurt",
+      "actual_try": 342893389.0,
+      "model_try": 226574517.2238253,
+      "pct_err": 0.5133802035701447,
+      "likely_reason": "Typical catchment but sells far more - strong dealer execution the catchment can't show"
+    },
+    {
+      "dealer_id": "D032",
+      "dealer_name": "Ufuk Ev Aletleri",
+      "district": "Kartal",
+      "actual_try": 194329134.0,
+      "model_try": 135127524.94966736,
+      "pct_err": 0.4381165796708273,
+      "likely_reason": "Typical catchment but sells far more - strong dealer execution the catchment can't show"
+    },
+    {
+      "dealer_id": "D091",
+      "dealer_name": "Kervan Elektrik & Oğulları",
+      "district": "Muratpaşa",
+      "actual_try": 275647893.0,
+      "model_try": 195906542.16919878,
+      "pct_err": 0.4070377127167655,
+      "likely_reason": "Typical catchment but sells far more - strong dealer execution the catchment can't show"
+    },
+    {
+      "dealer_id": "D090",
+      "dealer_name": "Polat Elektronik",
+      "district": "Muratpaşa",
+      "actual_try": 479227708.00000006,
+      "model_try": 365113735.77964026,
+      "pct_err": 0.31254362966292737,
+      "likely_reason": "Typical catchment but sells far more - strong dealer execution the catchment can't show"
+    },
+    {
+      "dealer_id": "D005",
+      "dealer_name": "Toprak Elektrik",
+      "district": "Küçükçekmece",
+      "actual_try": 95155539.0,
+      "model_try": 131482689.07486549,
+      "pct_err": -0.27628846299440235,
+      "likely_reason": "Typical catchment but sells far less - weak dealer execution / local issue the catchment can't show"
+    },
+    {
+      "dealer_id": "D019",
+      "dealer_name": "Yıldız Ev Aletleri",
+      "district": "Sultangazi",
+      "actual_try": 88778591.0,
+      "model_try": 118716397.06812155,
+      "pct_err": -0.2521792002409129,
+      "likely_reason": "Typical catchment but sells far less - weak dealer execution / local issue the catchment can't show"
+    },
+    {
+      "dealer_id": "D015",
+      "dealer_name": "Başkent Home Store",
+      "district": "Bağcılar",
+      "actual_try": 26579156.0,
+      "model_try": 34986640.68679078,
+      "pct_err": -0.24030557154820031,
+      "likely_reason": "Typical catchment but sells far less - weak dealer execution / local issue the catchment can't show"
+    }
+  ],
+  "test_scatter": [
+    {
+      "dealer_id": "D004",
+      "name": "Tuna Beyaz Eşya",
+      "pred": 226574517.2238253,
+      "actual": 342893389.0
+    },
+    {
+      "dealer_id": "D005",
+      "name": "Toprak Elektrik",
+      "pred": 131482689.07486549,
+      "actual": 95155539.0
+    },
+    {
+      "dealer_id": "D008",
+      "name": "Yıldız Mağazacılık",
+      "pred": 341890123.7177359,
+      "actual": 618688829.0
+    },
+    {
+      "dealer_id": "D015",
+      "name": "Başkent Home Store",
+      "pred": 34986640.68679078,
+      "actual": 26579156.0
+    },
+    {
+      "dealer_id": "D018",
+      "name": "Özdemir Mağazacılık",
+      "pred": 170434317.69289413,
+      "actual": 278304656.0
+    },
+    {
+      "dealer_id": "D019",
+      "name": "Yıldız Ev Aletleri",
+      "pred": 118716397.06812155,
+      "actual": 88778591.0
+    },
+    {
+      "dealer_id": "D022",
+      "name": "Duman Dayanıklı Tüketim",
+      "pred": 102253591.99513821,
+      "actual": 161432904.0
+    },
+    {
+      "dealer_id": "D023",
+      "name": "Er Mağazacılık",
+      "pred": 157119510.83706594,
+      "actual": 134665286.0
+    },
+    {
+      "dealer_id": "D032",
+      "name": "Ufuk Ev Aletleri",
+      "pred": 135127524.94966736,
+      "actual": 194329134.0
+    },
+    {
+      "dealer_id": "D041",
+      "name": "Gümüş Elektronik",
+      "pred": 263861088.9977922,
+      "actual": 301641179.0
+    },
+    {
+      "dealer_id": "D044",
+      "name": "Gümüş Dayanıklı Tüketim",
+      "pred": 122691203.05027694,
+      "actual": 100471811.0
+    },
+    {
+      "dealer_id": "D052",
+      "name": "Kurt Home Store",
+      "pred": 94727725.14080589,
+      "actual": 92657453.0
+    },
+    {
+      "dealer_id": "D057",
+      "name": "Sedef Elektrik",
+      "pred": 129494481.72514986,
+      "actual": 137554819.0
+    },
+    {
+      "dealer_id": "D064",
+      "name": "Anadolu Mağazacılık",
+      "pred": 155671065.9395876,
+      "actual": 181557913.0
+    },
+    {
+      "dealer_id": "D070",
+      "name": "Sönmez Elektronik",
+      "pred": 281137967.2971869,
+      "actual": 270303665.0
+    },
+    {
+      "dealer_id": "D086",
+      "name": "Ünlü Mağazacılık",
+      "pred": 139544212.21415493,
+      "actual": 148727074.0
+    },
+    {
+      "dealer_id": "D090",
+      "name": "Polat Elektronik",
+      "pred": 365113735.77964026,
+      "actual": 479227708.00000006
+    },
+    {
+      "dealer_id": "D091",
+      "name": "Kervan Elektrik & Oğulları",
+      "pred": 195906542.16919878,
+      "actual": 275647893.0
+    },
+    {
+      "dealer_id": "D096",
+      "name": "Pınar Ticaret",
+      "pred": 58081904.687863484,
+      "actual": 55713387.0
+    },
+    {
+      "dealer_id": "D099",
+      "name": "Sedef Elektrik & Oğulları",
+      "pred": 168114556.24625185,
+      "actual": 147689393.0
+    },
+    {
+      "dealer_id": "D104",
+      "name": "Bulut Ticaret",
+      "pred": 103262590.75863358,
+      "actual": 100150241.0
+    },
+    {
+      "dealer_id": "D112",
+      "name": "Erdem Elektrik & Oğulları",
+      "pred": 177007696.40048423,
+      "actual": 192666069.0
+    },
+    {
+      "dealer_id": "D114",
+      "name": "Bayram Beyaz Eşya",
+      "pred": 66927345.64872728,
+      "actual": 74715642.0
+    },
+    {
+      "dealer_id": "D120",
+      "name": "Kervan Elektrik",
+      "pred": 47328859.693736404,
+      "actual": 38233025.0
+    }
+  ],
+  "band": {
+    "band": 0.25,
+    "curve": [
+      {
+        "band": 0.05,
+        "review": 17587.0,
+        "missed_over": 742.5,
+        "missed_under": 1228.5,
+        "total": 19558.0,
+        "false_flag_rate": 0.8480383391151962,
+        "share_flagged": 0.87935
+      },
+      {
+        "band": 0.06,
+        "review": 17078.0,
+        "missed_over": 855.0,
+        "missed_under": 1302.0,
+        "total": 19235.0,
+        "false_flag_rate": 0.8163513465183648,
+        "share_flagged": 0.8539
+      },
+      {
+        "band": 0.07,
+        "review": 16627.5,
+        "missed_over": 978.75,
+        "missed_under": 1371.0,
+        "total": 18977.25,
+        "false_flag_rate": 0.7880261793211973,
+        "share_flagged": 0.831375
+      },
+      {
+        "band": 0.08,
+        "review": 16205.0,
+        "missed_over": 1121.25,
+        "missed_under": 1423.5,
+        "total": 18749.75,
+        "false_flag_rate": 0.7615965094238404,
+        "share_flagged": 0.81025
+      },
+      {
+        "band": 0.09,
+        "review": 15771.5,
+        "missed_over": 1203.75,
+        "missed_under": 1503.0,
+        "total": 18478.25,
+        "false_flag_rate": 0.7340581524265942,
+        "share_flagged": 0.788575
+      },
+      {
+        "band": 0.1,
+        "review": 15362.5,
+        "missed_over": 1320.0,
+        "missed_under": 1570.5,
+        "total": 18253.0,
+        "false_flag_rate": 0.7082722363291728,
+        "share_flagged": 0.768125
+      },
+      {
+        "band": 0.11,
+        "review": 14927.5,
+        "missed_over": 1466.25,
+        "missed_under": 1642.5,
+        "total": 18036.25,
+        "false_flag_rate": 0.6810915203318908,
+        "share_flagged": 0.746375
+      },
+      {
+        "band": 0.12,
+        "review": 14470.5,
+        "missed_over": 1605.0,
+        "missed_under": 1699.5,
+        "total": 17775.0,
+        "false_flag_rate": 0.6521941275347806,
+        "share_flagged": 0.723525
+      },
+      {
+        "band": 0.13,
+        "review": 14072.5,
+        "missed_over": 1770.0,
+        "missed_under": 1758.0,
+        "total": 17600.5,
+        "false_flag_rate": 0.6275884267372411,
+        "share_flagged": 0.703625
+      },
+      {
+        "band": 0.14,
+        "review": 13691.0,
+        "missed_over": 1901.25,
+        "missed_under": 1842.0,
+        "total": 17434.25,
+        "false_flag_rate": 0.6043059976395694,
+        "share_flagged": 0.68455
+      },
+      {
+        "band": 0.15,
+        "review": 13316.5,
+        "missed_over": 2092.5,
+        "missed_under": 1938.0,
+        "total": 17347.0,
+        "false_flag_rate": 0.5821680197417832,
+        "share_flagged": 0.665825
+      },
+      {
+        "band": 0.16,
+        "review": 12946.5,
+        "missed_over": 2227.5,
+        "missed_under": 2023.5,
+        "total": 17197.5,
+        "false_flag_rate": 0.5597081649440292,
+        "share_flagged": 0.647325
+      },
+      {
+        "band": 0.17,
+        "review": 12578.0,
+        "missed_over": 2400.0,
+        "missed_under": 2122.5,
+        "total": 17100.5,
+        "false_flag_rate": 0.5378562998462144,
+        "share_flagged": 0.6289
+      },
+      {
+        "band": 0.18,
+        "review": 12210.0,
+        "missed_over": 2606.25,
+        "missed_under": 2229.0,
+        "total": 17045.25,
+        "false_flag_rate": 0.5168270090483174,
+        "share_flagged": 0.6105
+      },
+      {
+        "band": 0.19,
+        "review": 11799.0,
+        "missed_over": 2778.75,
+        "missed_under": 2328.0,
+        "total": 16905.75,
+        "false_flag_rate": 0.4918279031508172,
+        "share_flagged": 0.58995
+      },
+      {
+        "band": 0.2,
+        "review": 11398.5,
+        "missed_over": 2921.25,
+        "missed_under": 2445.0,
+        "total": 16764.75,
+        "false_flag_rate": 0.46750831515324914,
+        "share_flagged": 0.569925
+      },
+      {
+        "band": 0.21,
+        "review": 11023.0,
+        "missed_over": 3033.75,
+        "missed_under": 2568.0,
+        "total": 16624.75,
+        "false_flag_rate": 0.44508422445549156,
+        "share_flagged": 0.55115
+      },
+      {
+        "band": 0.22,
+        "review": 10648.0,
+        "missed_over": 3180.0,
+        "missed_under": 2689.5,
+        "total": 16517.5,
+        "false_flag_rate": 0.42291048245770896,
+        "share_flagged": 0.5324
+      },
+      {
+        "band": 0.23,
+        "review": 10259.5,
+        "missed_over": 3330.0,
+        "missed_under": 2803.5,
+        "total": 16393.0,
+        "false_flag_rate": 0.3994849969600515,
+        "share_flagged": 0.512975
+      },
+      {
+        "band": 0.24,
+        "review": 9940.0,
+        "missed_over": 3480.0,
+        "missed_under": 2956.5,
+        "total": 16376.5,
+        "false_flag_rate": 0.3818532956618147,
+        "share_flagged": 0.497
+      },
+      {
+        "band": 0.25,
+        "review": 9607.5,
+        "missed_over": 3693.75,
+        "missed_under": 3052.5,
+        "total": 16353.75,
+        "false_flag_rate": 0.3625406816637459,
+        "share_flagged": 0.480375
+      },
+      {
+        "band": 0.26,
+        "review": 9271.5,
+        "missed_over": 3918.75,
+        "missed_under": 3177.0,
+        "total": 16367.25,
+        "false_flag_rate": 0.3438360573656164,
+        "share_flagged": 0.463575
+      },
+      {
+        "band": 0.27,
+        "review": 8982.5,
+        "missed_over": 4188.75,
+        "missed_under": 3288.0,
+        "total": 16459.25,
+        "false_flag_rate": 0.3287078430671292,
+        "share_flagged": 0.449125
+      },
+      {
+        "band": 0.28,
+        "review": 8717.5,
+        "missed_over": 4425.0,
+        "missed_under": 3430.5,
+        "total": 16573.0,
+        "false_flag_rate": 0.31568971066843105,
+        "share_flagged": 0.435875
+      },
+      {
+        "band": 0.29,
+        "review": 8454.5,
+        "missed_over": 4702.5,
+        "missed_under": 3606.0,
+        "total": 16763.0,
+        "false_flag_rate": 0.3039233217696077,
+        "share_flagged": 0.422725
+      },
+      {
+        "band": 0.3,
+        "review": 8208.0,
+        "missed_over": 4942.5,
+        "missed_under": 3763.5,
+        "total": 16914.0,
+        "false_flag_rate": 0.29251457387074853,
+        "share_flagged": 0.4104
+      },
+      {
+        "band": 0.31,
+        "review": 7956.5,
+        "missed_over": 5167.5,
+        "missed_under": 3909.0,
+        "total": 17033.0,
+        "false_flag_rate": 0.2802117234719788,
+        "share_flagged": 0.397825
+      },
+      {
+        "band": 0.32,
+        "review": 7711.5,
+        "missed_over": 5396.25,
+        "missed_under": 4063.5,
+        "total": 17171.25,
+        "false_flag_rate": 0.2686956832731304,
+        "share_flagged": 0.385575
+      },
+      {
+        "band": 0.33,
+        "review": 7493.5,
+        "missed_over": 5613.75,
+        "missed_under": 4233.0,
+        "total": 17340.25,
+        "false_flag_rate": 0.25954007367404597,
+        "share_flagged": 0.374675
+      },
+      {
+        "band": 0.34,
+        "review": 7310.0,
+        "missed_over": 5797.5,
+        "missed_under": 4405.5,
+        "total": 17513.0,
+        "false_flag_rate": 0.2523872536747613,
+        "share_flagged": 0.3655
+      },
+      {
+        "band": 0.35,
+        "review": 7121.5,
+        "missed_over": 5996.25,
+        "missed_under": 4584.0,
+        "total": 17701.75,
+        "false_flag_rate": 0.245270197775473,
+        "share_flagged": 0.356075
+      },
+      {
+        "band": 0.36,
+        "review": 6985.5,
+        "missed_over": 6172.5,
+        "missed_under": 4732.5,
+        "total": 17890.5,
+        "false_flag_rate": 0.24079968527592002,
+        "share_flagged": 0.349275
+      },
+      {
+        "band": 0.37,
+        "review": 6820.0,
+        "missed_over": 6367.5,
+        "missed_under": 4936.5,
+        "total": 18124.0,
+        "false_flag_rate": 0.23568541897643147,
+        "share_flagged": 0.341
+      },
+      {
+        "band": 0.38,
+        "review": 6673.0,
+        "missed_over": 6517.5,
+        "missed_under": 5073.0,
+        "total": 18263.5,
+        "false_flag_rate": 0.2298558706770144,
+        "share_flagged": 0.33365
+      },
+      {
+        "band": 0.39,
+        "review": 6507.0,
+        "missed_over": 6678.75,
+        "missed_under": 5275.5,
+        "total": 18461.25,
+        "false_flag_rate": 0.2243481992775652,
+        "share_flagged": 0.32535
+      },
+      {
+        "band": 0.4,
+        "review": 6333.0,
+        "missed_over": 6862.5,
+        "missed_under": 5482.5,
+        "total": 18678.0,
+        "false_flag_rate": 0.21859017917814097,
+        "share_flagged": 0.31665
+      }
+    ],
+    "sensitivity": [
+      {
+        "review_cost": 10000,
+        "best_band": 0.12
+      },
+      {
+        "review_cost": 20000,
+        "best_band": 0.25
+      },
+      {
+        "review_cost": 30000,
+        "best_band": 0.28
+      },
+      {
+        "review_cost": 50000,
+        "best_band": 0.4
+      }
+    ],
+    "costs_try": {
+      "review_per_flag": 20000,
+      "missed_over": 150000,
+      "missed_under": 60000
+    },
+    "priors": {
+      "over": 0.15,
+      "under": 0.15
+    },
+    "sizes": {
+      "over": [
+        1.3,
+        1.8
+      ],
+      "under": [
+        0.5,
+        0.75
+      ],
+      "fair": [
+        0.9,
+        1.1
+      ]
+    },
+    "error_distribution": {
+      "n_test_dealers": 24,
+      "sd_log": 0.25989583591341964,
+      "mean_log": 0.07576933511468982
+    }
+  },
+  "flag_recovery_vs_design": {
+    "model": 0.9083333333333333,
+    "rule": 0.75
+  },
+  "checks": [
+    {
+      "check": "no test dealer in training rows",
+      "pass": true
+    },
+    {
+      "check": "no test month (May–Oct 2026) in training rows",
+      "pass": true
+    },
+    {
+      "check": "no dropped / leaky column among features",
+      "pass": true
+    },
+    {
+      "check": "CV validation dealers never appear in the same fold's training rows",
+      "pass": true
+    },
+    {
+      "check": "CV validation months always come after the fold's training months (forward-chaining)",
+      "pass": true
+    },
+    {
+      "check": "model chosen before the test set was opened (no lock yet)",
+      "pass": true
+    },
+    {
+      "check": "lock file written at the moment the test set was opened",
+      "pass": true
+    },
+    {
+      "check": "test rows = test dealers × May–Oct 2026",
+      "pass": true
+    },
+    {
+      "check": "EMPEROR actual ₺1,231M > model potential ₺641M",
+      "pass": true
+    },
+    {
+      "check": "EMPEROR is not over-targeted by the model (ratio 1.02)",
+      "pass": true
+    },
+    {
+      "check": "test set evaluated exactly once",
+      "pass": true
+    },
+    {
+      "check": "model selection timestamp precedes test evaluation",
+      "pass": true
+    }
+  ],
+  "runtime_s": 49.0
+}
