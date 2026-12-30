@@ -18,6 +18,10 @@ import urllib.request
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tests", "agent_eval"))
+DECLINE = ["not in the data", "not in the dataset", "isn't in the data", "outside the data", "outside the dataset",
+           "cannot forecast", "can't forecast", "don't make forecasts", "do not make forecasts", "no forecast", "verilerde yok"]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "docs", "screenshots", "phase3")
 os.makedirs(SHOTS, exist_ok=True)
@@ -31,8 +35,14 @@ def check(cond, msg):
     print(("  PASS  " if cond else "  FAIL  ") + msg)
 
 
-env = dict(os.environ, APP_USERNAME=USER, APP_PASSWORD=PW, AGENT_FAKE_LLM="1", LOG_DIR=os.path.join(ROOT, "logs", "ui_test"))
-env.pop("ANTHROPIC_API_KEY", None)
+LIVE = "--live" in sys.argv          # --live: real Claude via the key in .env (costs a few cents); default: test double
+env = dict(os.environ, APP_USERNAME=USER, APP_PASSWORD=PW, LOG_DIR=os.path.join(ROOT, "logs", "ui_test"))
+if LIVE:
+    SHOTS = os.path.join(SHOTS, "live")
+    os.makedirs(SHOTS, exist_ok=True)
+else:
+    env["AGENT_FAKE_LLM"] = "1"
+    env.pop("ANTHROPIC_API_KEY", None)
 srv = subprocess.Popen([VENV_PY, "-m", "uvicorn", "agent.server:app", "--port", str(PORT), "--log-level", "warning"],
                        cwd=ROOT, env=env)
 try:
@@ -75,7 +85,7 @@ try:
         check(page.locator("#ag-chips button").count() == 4, "panel open with 4 suggested questions")
         page.screenshot(path=os.path.join(SHOTS, "1_panel_open.png"))
         page.locator("#ag-chips button").first.click()
-        page.wait_for_selector(".ag-msg.bot", timeout=30000)
+        page.wait_for_selector(".ag-msg.bot", timeout=120000)
         bot = page.locator(".ag-msg.bot").last
         check("Sources:" in bot.inner_text(), "answer has a Sources line")
         check(bot.locator("details.ag-how").count() == 1, "answer has a 'How I got this' box")
@@ -92,8 +102,9 @@ try:
         page.keyboard.press("Escape")
         page.fill("#ag-input", "What will Beko's sales be in March 2027?")
         page.click("#ag-send")
-        page.wait_for_function("document.querySelectorAll('.ag-msg.bot').length >= 2", timeout=30000)
-        check("not in the data" in page.locator(".ag-msg.bot").last.inner_text().lower(), "out-of-scope question is declined")
+        page.wait_for_function("document.querySelectorAll('.ag-msg.bot').length >= 2", timeout=120000)
+        last = page.locator(".ag-msg.bot").last.inner_text().lower()
+        check(any(k in last for k in DECLINE) or "sources: none" in last, "out-of-scope question is declined")
         page.screenshot(path=os.path.join(SHOTS, "4_out_of_scope.png"))
         check(not errors, f"no console errors ({len(errors)})")
         for e in errors:

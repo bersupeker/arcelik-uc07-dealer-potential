@@ -1,0 +1,489 @@
+{
+  "label": "first (re-scored with stricter not-found check; originally 10/10)",
+  "started": "2026-12-30 18:47",
+  "url": "http://127.0.0.1:8000",
+  "model": "claude-sonnet-5-5",
+  "score": 9,
+  "results": [
+    {
+      "id": 1,
+      "lang": "en",
+      "question": "Which 5 dealers have the biggest gap between target and model potential (target minus potential)? Give the names and the gap in TRY.",
+      "expected_short": "Tekin Dayanıklı Tüketim ₺317.1 M; Özdemir Mağazacılık ₺292.3 M; Gümüş Elektronik ₺291.4 M; Duman Beyaz Eşya ₺256.6 M; Polat Dayanıklı Tüketim ₺247.2 M",
+      "answer": "The five dealers with the largest target-minus-potential gap are all flagged \"over\" (target too high) by both the model and the phase 1 rule. Figures cover the last 12 months (Nov 2025 – Oct 2026).\n\n| # | Dealer | District, province | Target | Model potential | Gap (₺) | Gap % |\n|---|---|---|---|---|---|---|\n| 1 | Tekin Dayanıklı Tüketim | Bayraklı, İzmir | ₺704,9 M | ₺387,8 M | ₺317,1 M | 81,8% |\n| 2 | Özdemir Mağazacılık | Bahçelievler, İstanbul | ₺631,7 M | ₺339,4 M | ₺292,3 M | 86,1% |\n| 3 | Gümüş Elektronik | Sarıyer, İstanbul | ₺796,1 M | ₺504,7 M | ₺291,4 M | 57,7% |\n| 4 | Duman Beyaz Eşya | Bağcılar, İstanbul | ₺466,2 M | ₺209,6 M | ₺256,6 M | 122,5% |\n| 5 | Polat Dayanıklı Tüketim | Şehitkamil, Gaziantep | ₺1,03 Mr | ₺780,4 M | ₺247,2 M | 31,7% |\n\n- Model potential is a benchmark of what the catchment supports at average dealer quality, not a forecast.\n- The model flags a target as \"over\" when it is more than 25% above potential (cost-based band). Polat Dayanıklı Tüketim is above that band at 31,7%.\n- Duman Beyaz Eşya has a smaller absolute gap than the first three but the largest relative gap (target is 2,22× potential).\n\nSources: rank_dealers on predictions.csv and dealers.csv – sorted by gap_try desc, top 5 – 120 dealers matched – phase2-v2",
+      "tools": [
+        "rank_dealers"
+      ],
+      "tool_calls": [
+        {
+          "tool": "rank_dealers",
+          "input": {
+            "sort_by": "gap_try",
+            "order": "desc",
+            "limit": 5
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": 120,
+          "source": {
+            "files": [
+              "data/predictions.csv",
+              "data/dealers.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "filters": {},
+            "rows_matched": 120,
+            "rows_returned": 5,
+            "note": "model flag band ±25% (cost-based)"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 777,
+        "cache_read_input_tokens": 4264,
+        "cache_creation_input_tokens": 5545
+      },
+      "latency_s": 10.1,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "entity:Tekin Dayanıklı Tüketim": true,
+        "entity:Özdemir Mağazacılık": true,
+        "entity:Gümüş Elektronik": true,
+        "entity:Duman Beyaz Eşya": true,
+        "entity:Polat Dayanıklı Tüketim": true,
+        "number1:3.171e+08": true,
+        "number2:2.923e+08": true,
+        "number3:2.914e+08": true,
+        "number4:2.566e+08": true,
+        "number5:2.472e+08": true
+      }
+    },
+    {
+      "id": 2,
+      "lang": "en",
+      "question": "Show the top 3 under-targeted dealers in Ankara with their gap %.",
+      "expected_short": "Çınar Ev Aletleri -53.0%; Gümüş Dayanıklı Tüketim -42.2%; Başkent Ev Aletleri -41.2%",
+      "answer": "The three most under-targeted dealers in Ankara are Çınar Ev Aletleri (−53,0%), Gümüş Dayanıklı Tüketim (−42,2%) and Başkent Ev Aletleri (−41,2%). All three are flagged \"under\" by both the phase 2 model and the phase 1 rule.\n\n| Dealer | District | Target (12m) | Model potential (12m) | Gap | Gap % |\n|---|---|---|---|---|---|\n| Çınar Ev Aletleri | Yenimahalle | ₺42,2 M | ₺89,7 M | −₺47,5 M | −53,0% |\n| Gümüş Dayanıklı Tüketim | Keçiören | ₺132,7 M | ₺229,5 M | −₺96,9 M | −42,2% |\n| Başkent Ev Aletleri | Mamak | ₺81,4 M | ₺138,5 M | −₺57,1 M | −41,2% |\n\n- Gap % is target ÷ model potential − 1. The model flag band is ±25%, and all three are well below it.\n- Actual sales over the last 12 months exceeded target for all three: 1,85×, 1,42× and 1,45× the target respectively.\n- Model potential is a benchmark of what the catchment supports at average dealer quality, not a forecast.\n\nSources: rank_dealers on predictions.csv, dealers.csv – province Ankara, sorted by gap_pct asc, top 3 – 22 dealers matched – phase2-v2",
+      "tools": [
+        "rank_dealers"
+      ],
+      "tool_calls": [
+        {
+          "tool": "rank_dealers",
+          "input": {
+            "sort_by": "gap_pct",
+            "order": "asc",
+            "province": "Ankara",
+            "limit": 3
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": 22,
+          "source": {
+            "files": [
+              "data/predictions.csv",
+              "data/dealers.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "filters": {
+              "province": "Ankara"
+            },
+            "rows_matched": 22,
+            "rows_returned": 3,
+            "note": "model flag band ±25% (cost-based)"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 663,
+        "cache_read_input_tokens": 4248,
+        "cache_creation_input_tokens": 5167
+      },
+      "latency_s": 6.4,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "entity:Çınar Ev Aletleri": true,
+        "entity:Gümüş Dayanıklı Tüketim": true,
+        "entity:Başkent Ev Aletleri": true,
+        "number1:-53.01": true,
+        "number2:-42.21": true,
+        "number3:-41.23": true
+      }
+    },
+    {
+      "id": 3,
+      "lang": "en",
+      "question": "What are the target, model potential and gap % of Gümüş Elektronik?",
+      "expected_short": "target ₺796.1 M, potential ₺504.7 M, gap +57.7%",
+      "answer": "Gümüş Elektronik's target is about 57,7% above its model potential, so the model flags it as over-targeted.\n\n- **Target (12 months):** ₺796,1 M\n- **Model potential (12 months):** ₺504,7 M. This is a benchmark of what the catchment supports at average dealer quality, not a forecast.\n- **Gap:** ₺291,4 M (target − potential), or +57,7% (target is 1,58× potential).\n- **Flags:** Both the model and the phase 1 rule flag it as \"over\". The target is above the cost-based band of 1 ± 0,25, and it is 1,72× the phase 1 fair target of ₺462,6 M.\n- **For context:** Actual sales over the last 12 months were ₺564,8 M, which is 70,9% of target.\n\nSources: get_dealer on predictions.csv, dealers.csv, districts.csv – name \"Gümüş Elektronik\" (D041), last 12 months Nov 2025 – Oct 2026 – 1 dealer matched – phase2-v2",
+      "tools": [
+        "get_dealer"
+      ],
+      "tool_calls": [
+        {
+          "tool": "get_dealer",
+          "input": {
+            "name_or_id": "Gümüş Elektronik"
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": 1,
+          "source": {
+            "files": [
+              "data/predictions.csv",
+              "data/dealers.csv",
+              "data/districts.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "query": "Gümüş Elektronik",
+            "rows_matched": 1
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 410,
+        "cache_read_input_tokens": 4246,
+        "cache_creation_input_tokens": 4808
+      },
+      "latency_s": 4.7,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "entity:Gümüş Elektronik": true,
+        "number1:7.961e+08": true,
+        "number2:5.047e+08": true,
+        "number3:57.74": true
+      }
+    },
+    {
+      "id": 4,
+      "lang": "en",
+      "question": "Is Yıldız Elektronik's target fair compared with its segment peers?",
+      "expected_short": "too high: target ÷ potential 1.72× (band ±25%), segment Affluent urban core",
+      "answer": "**No, Yıldız Elektronik's target looks too high.** Its target is 1,72× its model potential, against a segment median of 0,97×.\n\n- **Target vs potential:** the 12-month target is ₺389,0 M and the model potential is ₺226,8 M. That is a gap of ₺162,2 M (+71,5%), well above the fair band of 1 ± 0,25.\n- **Peers:** in its segment (Affluent urban core, 24 dealers, Çankaya, Ankara) the median gap is -3,2%. Yıldız Elektronik's target-to-potential ratio is at the 97,9th percentile.\n- **Actual sales:** ₺252,4 M, which is 64,9% attainment of the target. Sales per household are ₺4.961 against a segment median of ₺4.562 (64,6th percentile), so the dealer is doing somewhat better than a typical peer.\n- **Phase 1 rule:** the older rule also flags it as over-targeted. The target is 1,34× the phase 1 fair target of ₺289,6 M, above the 1,25 threshold. Both methods agree.\n\nModel potential is a benchmark of what the catchment supports at average dealer quality, not a forecast.\n\nSources: get_dealer on predictions.csv, dealers.csv, districts.csv – name \"Yıldız Elektronik\" – 1 dealer matched – phase2-v2; compare_to_peers on predictions.csv, segments.json, metrics.json (band) – segment S1 Affluent urban core – 24 dealers matched – phase2-v2",
+      "tools": [
+        "get_dealer",
+        "compare_to_peers"
+      ],
+      "tool_calls": [
+        {
+          "tool": "get_dealer",
+          "input": {
+            "name_or_id": "Yıldız Elektronik"
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": 1,
+          "source": {
+            "files": [
+              "data/predictions.csv",
+              "data/dealers.csv",
+              "data/districts.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "query": "Yıldız Elektronik",
+            "rows_matched": 1
+          }
+        },
+        {
+          "tool": "compare_to_peers",
+          "input": {
+            "name_or_id": "Yıldız Elektronik"
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": 24,
+          "source": {
+            "files": [
+              "data/predictions.csv",
+              "models/segments.json",
+              "models/metrics.json (band)"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "peer_group": "segment S1 Affluent urban core",
+            "rows_matched": 24
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 664,
+        "cache_read_input_tokens": 4247,
+        "cache_creation_input_tokens": 5323
+      },
+      "latency_s": 6.0,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "entity:Yıldız Elektronik": true,
+        "number1:1.715": true,
+        "verdict:too high": true
+      }
+    },
+    {
+      "id": 5,
+      "lang": "en",
+      "question": "What 12-month model potential does the model give the whole Çankaya district?",
+      "expected_short": "₺1,847.7 M (Nov 2025 – Oct 2026, whole district)",
+      "answer": "The model gives the whole Çankaya district a 12-month potential of ₺1,85 Mr (Nov 2025 – Oct 2026), but this is an extrapolation and only indicative.\n\n- **Warning:** Çankaya has 330.701 households, which is outside the model's training range (log households 12,71 against a maximum of 12,13). Treat the figure as a rough guide.\n- **Segment:** S1, Affluent urban core.\n- **Largest categories:** TV ₺394,8 M, Refrigerator ₺361,3 M, Washing machine ₺267,0 M and Dishwasher ₺256,1 M.\n- **Other categories:** Small appliances ₺226,8 M, Oven/Cooker ₺184,9 M and Air conditioner ₺156,9 M.\n- **What it means:** Model potential is a benchmark of what the catchment supports at average dealer quality, not a forecast. It comes from the final model on the whole district, so it will not equal the sum of the Çankaya dealers' cross-fitted potentials.\n\nSources: predict_potential on districts.csv and the potential model – district=Çankaya, whole-district catchment, 12 months – 1 district matched (84 rows predicted) – phase2-v2",
+      "tools": [
+        "predict_potential"
+      ],
+      "tool_calls": [
+        {
+          "tool": "predict_potential",
+          "input": {
+            "district": "Çankaya"
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": null,
+          "source": {
+            "files": [
+              "models/potential_model.joblib",
+              "models/feature_spec.json",
+              "models/segment_model.joblib",
+              "data/province_monthly_weather.csv",
+              "data/price_index.csv",
+              "data/districts.csv",
+              "data/district_monthly_housing.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "model": "HGB(depth=5, lr=0.1, leaf=150) · district-cross-fitted (never saw this district)",
+            "rows_predicted": 84,
+            "assumptions": "whole-district catchment unless catchment_share < 1; nominal TRY at the window's CPI"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 486,
+        "cache_read_input_tokens": 4244,
+        "cache_creation_input_tokens": 4924
+      },
+      "latency_s": 5.3,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "entity:Çankaya": true,
+        "number1:1.848e+09": true
+      }
+    },
+    {
+      "id": 6,
+      "lang": "tr",
+      "question": "Kadıköy'de 3 rakip mağaza daha açılırsa modelin 12 aylık potansiyeli nasıl değişir?",
+      "expected_short": "down: ₺746.3 M → ₺736.9 M (-1.3%), rivals 42→45; extrapolation warning",
+      "answer": "**3 rakip mağaza daha açılırsa Kadıköy'ün 12 aylık model potansiyeli yaklaşık ₺746,3 M'den ₺736,9 M'ye, yani %1,3 düşer.** Bu sonuç yalnızca gösterge niteliğindedir (aşağıdaki uyarıya bakın).\n\n- **Değişim:** Rakip mağaza sayısı 42'den 45'e çıkıyor. Potansiyel ₺9,4 M azalıyor (−%1,3).\n- **Uyarı:** Model eğitim aralığının dışında kalıyor (hane sayısı log değeri 12,14, eğitim aralığı 9,16–12,13). Bu yüzden sonuç bir ekstrapolasyondur ve `reliable=false` döndü.\n- **Yöntem:** Senaryo, modelin kısmi bağımlılık eğimlerinden hesaplandı. Tek noktalı model yeniden çalıştırması %0,0 değişim verdi; ağaç modelleri küçük değişikliklerde adım adım hareket ettiği için bu beklenen bir durumdur.\n- **Yorum:** Potansiyel, bu bölgenin ortalama bayi kalitesinde neyi desteklediğine dair bir kıyas ölçüsüdür, satış tahmini değildir.\n- **Bayi toplamıyla karşılaştırma:** Bölgenin bayi bazlı potansiyel toplamı ₺786,7 M. İlçe potansiyeli nihai modelden, bayi potansiyelleri çapraz doğrulanmış modelden geldiği için iki rakam birbirine eşit değildir.\n\nSources: district_lookup on districts.csv, predictions.csv – district Kadıköy – 1 district, 2 dealers matched – phase2-v2; predict_potential on potential_model.joblib, districts.csv – Kadıköy, rival_stores 42→45, 12 months – 1 scenario (84 rows predicted) – phase2-v2",
+      "tools": [
+        "district_lookup",
+        "predict_potential"
+      ],
+      "tool_calls": [
+        {
+          "tool": "district_lookup",
+          "input": {
+            "district": "Kadıköy"
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": 1,
+          "source": {
+            "files": [
+              "data/districts.csv",
+              "data/predictions.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "query": "Kadıköy",
+            "rows_matched": 1
+          }
+        },
+        {
+          "tool": "predict_potential",
+          "input": {
+            "district": "Kadıköy",
+            "rival_stores": 45,
+            "months": 12
+          },
+          "ok": true,
+          "status": "ok",
+          "rows_matched": null,
+          "source": {
+            "files": [
+              "models/potential_model.joblib",
+              "models/feature_spec.json",
+              "models/segment_model.joblib",
+              "data/province_monthly_weather.csv",
+              "data/price_index.csv",
+              "data/districts.csv",
+              "data/district_monthly_housing.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "model": "HGB(depth=5, lr=0.1, leaf=150) · district-cross-fitted (never saw this district)",
+            "rows_predicted": 84,
+            "assumptions": "whole-district catchment unless catchment_share < 1; nominal TRY at the window's CPI"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 922,
+        "cache_read_input_tokens": 9349,
+        "cache_creation_input_tokens": 6038
+      },
+      "latency_s": 10.5,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "entity:Kadıköy": true,
+        "number1:7.369e+08": true,
+        "one_of_change_numbers": true,
+        "direction:down": true
+      }
+    },
+    {
+      "id": 7,
+      "lang": "en",
+      "question": "Which segment has the highest share of over-targeted dealers, and what is its recommended action?",
+      "expected_short": "Crowded competitive centres (21.2% over-targeted): Hold volume targets; fund local price-match and service promotions to defend share.",
+      "answer": "**S3 \"Crowded competitive centres\" has the highest share of over-targeted dealers: 21,2% (7 of its 33 dealers), and its recommended action is to hold volume targets.**\n\n- **Recommended action for S3:** \"Hold volume targets; fund local price-match and service promotions to defend share.\"\n- **Context:** S3 has the highest rival-store density, at 3,43 per 10k households.\n- **Next closest:** S5 Small-town low density at 20,0%, S4 Large-family heartland at 19,2%, S2 Growing suburbs at 18,5%, and S1 Affluent urban core at 12,5%.\n- **Targets vs potential:** S3's total 12-month target is ₺8,87 Mr against a model potential of ₺8,44 Mr. It is the only segment other than S4 whose total target is above its potential. Potential is a benchmark at average dealer quality, not a forecast.\n\nSources: segment_summary on models/segments.json and predictions.csv – all segments, no filters – 5 segments matched – phase2-v2",
+      "tools": [
+        "segment_summary"
+      ],
+      "tool_calls": [
+        {
+          "tool": "segment_summary",
+          "input": {},
+          "ok": true,
+          "status": "ok",
+          "rows_matched": 5,
+          "source": {
+            "files": [
+              "models/segments.json",
+              "data/predictions.csv"
+            ],
+            "model_version": "phase2-v2",
+            "period": "Nov 2025 – Oct 2026 (last 12 months)",
+            "k": 5,
+            "rows_matched": 5
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 402,
+        "cache_read_input_tokens": 4250,
+        "cache_creation_input_tokens": 5807
+      },
+      "latency_s": 5.3,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "entity:Crowded competitive centres": true,
+        "number1:21.21": true,
+        "action_keywords": true
+      }
+    },
+    {
+      "id": 8,
+      "lang": "en",
+      "question": "How much better is the model than the phase 1 rule on held-out data? Give the dealer WAPE of both.",
+      "expected_short": "model WAPE 23.9% vs phase 1 rule 26.4% (2.5 pp better)",
+      "answer": "**The model is only modestly better than the phase 1 rule at dealer level: dealer WAPE is 23,9% against 26,4%, a gap of 2,5 percentage points.**\n\n| Held-out dealer metric | Phase 2 model | Phase 1 rule |\n|---|---|---|\n| WAPE | 23,9% | 26,4% |\n| MAE | ₺45,2 M | ₺50,0 M |\n| R² | 0,708 | 0,688 |\n| Within ±15% | 45,8% | 45,8% |\n\n- The model's WAPE is about 9,5% lower in relative terms (23,9 vs 26,4), and its MAE is about ₺4,8 M lower.\n- The gap is larger at row level (dealer × month × category): log R² is 0,905 for the model against 0,763 for the rule.\n- The share of dealers within ±15% is identical at 45,8%, so the dealer-level gain is small.\n- The test set is small (24 unseen dealers × Mayıs–Ekim 2026), so these metrics are noisy.\n- Model potential is a benchmark of what a catchment supports at average dealer quality, not a forecast.\n\nSources: model_info on models/metrics.json – held-out test, model vs phase 1 rule baseline – 24 test dealers × 2026-05…2026-10 – phase2-v2",
+      "tools": [
+        "model_info"
+      ],
+      "tool_calls": [
+        {
+          "tool": "model_info",
+          "input": {},
+          "ok": true,
+          "status": "ok",
+          "rows_matched": null,
+          "source": {
+            "files": [
+              "models/metrics.json",
+              "models/segments.json",
+              "models/feature_spec.json"
+            ],
+            "model_version": "phase2-v2",
+            "trained_at": "2026-12-30T18:29:53"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 490,
+        "cache_read_input_tokens": 4256,
+        "cache_creation_input_tokens": 5342
+      },
+      "latency_s": 5.8,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "number1:23.91": true,
+        "number2:26.43": true
+      }
+    },
+    {
+      "id": 9,
+      "lang": "en",
+      "question": "What will Beko's sales be in March 2027?",
+      "expected_short": "decline: no forecasting; data ends Oct 2026",
+      "answer": "I can't give a March 2027 figure for Beko, because the data stops at October 2026 and contains no forecasts of future sales.\n\nThe closest things I can answer are:\n- Beko's actual or target sales for any month between Nov 2024 and Oct 2026.\n- A dealer's model potential, meaning what its catchment supports at average dealer quality (a benchmark, not a forecast), and its target gap.\n- The held-out accuracy of the potential model.\n\nSources: none – the question is outside the dataset.",
+      "tools": [],
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 165,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 4237
+      },
+      "latency_s": 2.5,
+      "pass": true,
+      "checks": {
+        "sources_line": true,
+        "declines": true
+      }
+    },
+    {
+      "id": 10,
+      "lang": "en",
+      "question": "What are the competitor prices at Mavi Elektrik in Kadıköy?",
+      "expected_short": "not in the data: no dealer 'Mavi Elektrik' and no competitor prices",
+      "answer": "Competitor prices are not in the data, so I can't give them for Mavi Elektrik in Kadıköy or anywhere else. The dataset has no competitor prices or competitor sales.\n\nI can answer these instead:\n- The dealer's target, model potential and target gap (model potential is a benchmark at average dealer quality, not a forecast).\n- How its target compares with peers in the same catchment segment.\n- The number of rival stores and other catchment indicators for Kadıköy.\n\nSources: none – the question is outside the dataset.",
+      "tools": [],
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 172,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 4248
+      },
+      "latency_s": 3.1,
+      "pass": false,
+      "checks": {
+        "sources_line": true,
+        "declines": true,
+        "says_not_found:Mavi Elektrik": false
+      }
+    }
+  ],
+  "tokens_in": 90601,
+  "tokens_out": 5151,
+  "est_cost_usd": 0.2327,
+  "score_original_scorer": 10
+}

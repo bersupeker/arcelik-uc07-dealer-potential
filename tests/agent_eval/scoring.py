@@ -16,6 +16,9 @@ DECLINE = ["not in the data", "not in the dataset", "isn't in the data", "is not
 VERDICT = {"too high": ["too high", "over-targeted", "over targeted", "above the band", "not fair", "unfair", "çok yüksek"],
            "too low": ["too low", "under-targeted", "under targeted", "below the band", "not fair", "unfair", "çok düşük"],
            "fair": ["fair", "within the band", "adil"]}
+NOT_FOUND = ["no dealer", "no such dealer", "not found", "does not exist", "doesn't exist", "is not a dealer", "isn't a dealer",
+             "not a dealer", "not one of the", "not in the dealer list", "no record", "bulunamadı", "böyle bir bayi", "bayi yok",
+             "not among the", "is not in the dataset", "isn't in the dataset", "no match"]
 DOWN = ["decrease", "decline", "fall", "drop", "lower", "reduce", "down", "düş", "azal", "geriler", "−", "-₺"]
 UP = ["increase", "rise", "grow", "higher", "up", "art", "yüksel"]
 
@@ -82,5 +85,7 @@ def score(q: dict, answer: str, tool_calls: list) -> dict:
         checks["action_keywords"] = sum(norm(k) in an for k in exp["keywords_any"]) >= 2
     if exp.get("decline"):
         checks["declines"] = any(k in a.lower() for k in DECLINE)
+    if exp.get("not_found"):                 # a named dealer/district that is not in the data must be called out as such
+        checks[f"says_not_found:{exp['not_found']}"] = norm(exp["not_found"]) in an and any(k in a.lower() for k in NOT_FOUND)
     passed = all(checks.values())
     return {"pass": passed, "checks": checks}
