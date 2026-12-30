@@ -11,3 +11,4 @@ truth/
 logs/
 .venv/
 .pytest_cache/
+handin/

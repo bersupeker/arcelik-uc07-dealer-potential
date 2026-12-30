@@ -5,7 +5,14 @@ This project compares each dealer's sales target with what its catchment can sup
 - **Phase 2** adds two scikit-learn models: a supervised **model potential** (catchment → sales) that replaces the hand-set weights, and unsupervised **segments** (k-means on catchment) used as fair peer groups.
 - **Phase 3** adds an **AI agent**: a chat panel in the dashboard ("Ask the dealer agent"). Managers ask in plain English or Turkish; the agent (Claude, via the Anthropic API on the server) answers only with numbers returned by 8 tools that read this data and run the phase 2 models, and shows where each number came from.
 
-**All data is dummy.**
+**All data is dummy.** Author: Sergin Ünal.
+
+## For graders
+- **Dashboard with the agent:** `<DASHBOARD LINK – e.g. https://arcelik-dealer-agent.onrender.com>` (free plan: the first request after idling can take about a minute while the service wakes)
+- **Login:** username `<USERNAME>` · password `<PASSWORD>` (given in the hand-in, not stored in this repo)
+- **Static copy without the agent:** `dashboard/index.html` (double-click) or the GitHub Pages link. The chat panel shows "Agent offline – open the hosted link".
+- **Hand-in documents:** `docs/agent_note.pdf` (phase 3, one page) · `docs/agent_eval_results.md` (10 test questions, first run 9/10 → final run 10/10) · `docs/model_note.pdf` (phase 2) · `docs/one_page_note.pdf` (phase 1) · `docs/demo_script.md`
+- **Try:** "Which 5 dealers have the biggest target gap?", "Is Yıldız Elektronik's target fair vs its peers?", "What if 3 more rival stores open in Kadıköy?", "What will Beko's sales be in March 2027?" (should be declined).
 
 ## Open the dashboard
 - **With the agent:** the hosted link on Render (see *Deploy*), behind a login. Graders: the username and password are given in the hand-in, not in this repo.
@@ -84,6 +91,10 @@ dashboard/   index.html (built – edit the template, not this file)
 docs/        agent_note.md (phase 3), model_note.md (phase 2), one_page_note.md (phase 1), agent_eval_results.md, demo_script.md, screenshots/
 truth/       hidden generator truth – local only, git-ignored, never read by models or the agent
 ```
+
+## Screenshots
+- **Dashboard pages** (`docs/screenshots/`): `1_overview`, `2_catchment`, `3_fairness`, `3b_fairness_rule_view`, `4_segments`, `5_model`, `6_dealers`, `7_method`, `8_dealer_detail_emperor`, `9_dealer_detail_overtargeted`.
+- **Agent with the real model** (`docs/screenshots/phase3/live/`): `1_panel_open`, `2_answer_with_sources` (Sources line + "How I got this"), `3_dealer_detail_from_chat`, `4_out_of_scope`, `5_offline_file` (offline copy).
 
 ## Configuration and notes
 - **Theme:** PANTONE 13-2120 TN *Cotton Candy* (#FFA9D6 fill with dark plum text; a deeper rose #C2366F for text and lines). The phase 3 brief asked for the dark-red phase 1 colours, but Cotton Candy was chosen later and kept. `python scripts/build_dashboard.py --theme darkred` builds the dark-red version.
