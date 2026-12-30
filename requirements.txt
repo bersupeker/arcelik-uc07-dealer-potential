@@ -1,1 +1,13 @@
-streamlit>=1.30
+# Pinned runtime for the agent server (Render / local). Python 3.11.
+# scikit-learn/numpy/pandas must match the versions the phase 2 models were saved with.
+anthropic==2.25.0
+fastapi==0.170.6
+uvicorn[standard]==0.58.0
+python-dotenv==1.2.5
+pydantic==2.14.4
+pandas==2.0.3
+numpy==1.24.3
+scikit-learn==1.3.0
+scipy==1.15.3
+joblib==1.6.0
+uvloop==0.24.0

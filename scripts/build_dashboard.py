@@ -217,7 +217,8 @@ model = {"band": metrics["band"], "test": metrics["test"], "beats": metrics["mod
          "test_rows": test_rows, "unusual": unusual}
 payload = dict(months=months, brands=brands, cats=cats, dealers=dlist, districts=districts.to_dict(orient="records"),
                series=series, pot=potarr, brandShare=brand_share, model=model, cpi=cpi,
-               built=pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"))
+               built=pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
+               agent_url=os.environ.get("AGENT_URL", ""))   # hosted agent link shown when the panel is offline
 
 with open(TEMPLATE, encoding="utf-8") as fh:
     html = fh.read()

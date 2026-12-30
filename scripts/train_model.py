@@ -13,6 +13,8 @@ train_model.py - supervised "model potential" (phase 2).
    models/crossfit_potential.csv and data/predictions.csv (segment columns filled by segment.py).
 
 Run after split.py:  python scripts/train_model.py
+Phase 3: python scripts/train_model.py --save-only   (saves models/potential_model.joblib +
+         feature_spec.json for the agent; no test evaluation, lock untouched)
 """
 import json
 import os
@@ -37,7 +39,8 @@ import common as C  # noqa: E402
 
 t0 = time.time()
 ROOT, MODELS = C.ROOT, C.MODELS
-if os.path.exists(C.LOCK):   # refuse before touching anything: the test set may be used only once
+SAVE_ONLY = "--save-only" in sys.argv
+if os.path.exists(C.LOCK) and not SAVE_ONLY:   # refuse before touching anything: the test set may be used only once
     sys.exit("Test set already evaluated (models/test_evaluated.lock exists). Re-run split.py to start a new experiment.")
 CATS = C.CATS
 WHITE = ["Refrigerator", "Washing machine", "Dishwasher", "Oven/Cooker"]
@@ -97,6 +100,54 @@ def dealer_metrics(df, pred_col, act_col):
             "R2": float(r2_score(g[act_col], g[pred_col])),
             "within_15pct": float((err.abs() / g[act_col] <= 0.15).mean())}
 
+
+# ============================================================================= 0. --save-only (phase 3)
+if SAVE_ONLY:
+    # Save the callable potential model for the agent WITHOUT touching the test set again:
+    # no evaluation, no metrics, the lock file is only checked, never written.
+    import hashlib
+    if not os.path.exists(C.LOCK):
+        sys.exit("--save-only needs the finished phase 2 run (models/test_evaluated.lock); run the full pipeline first.")
+    lock_hash = hashlib.sha256(open(C.LOCK, "rb").read()).hexdigest()
+    sel = json.load(open(os.path.join(MODELS, "selection.json"), encoding="utf-8"))
+    allp = C.load_panel("all")                       # allowed only after the one test evaluation
+    final = make_model(sel["config"]).fit(allp[C.FEATURES], allp.y)
+    # district cross-fitting: a tree fitted on all rows partly memorises the (unobserved) quality of
+    # the dealers it saw, so a what-if on an existing district uses a model that never saw that district,
+    # and a brand-new catchment uses the average of the 5 fold models.
+    dists = np.array(sorted(allp.district_id.unique()))
+    fold_models, district_fold = [], {}
+    for k, (tr_i, va_i) in enumerate(GroupKFold(5).split(dists, groups=dists)):
+        trm = allp.district_id.isin(dists[tr_i]).values
+        fold_models.append(make_model(sel["config"]).fit(allp.loc[trm, C.FEATURES], allp.loc[trm, "y"]))
+        district_fold.update({d: k for d in dists[va_i]})
+    version = "phase2-v2"
+    pd_ref = allp[C.FEATURES].sample(1500, random_state=C.SEED).reset_index(drop=True)   # reference rows for average effects
+    joblib.dump({"model": final, "fold_models": fold_models, "district_fold": district_fold, "pd_ref": pd_ref, "config": sel["config"],
+                 "smearing_factor": sel["smearing_factor"], "features": C.FEATURES, "version": version},
+                os.path.join(MODELS, "potential_model.joblib"))
+    spec = {
+        "model_version": version, "model": sel["chosen"], "config": sel["config"],
+        "trained_at": datetime.now().isoformat(timespec="seconds"),
+        "training_rows": int(len(allp)), "training_dealers": int(allp.dealer_id.nunique()),
+        "training_months": [allp.month.min(), allp.month.max()],
+        "target": "log1p(real sales, Nov-2024 TRY) per dealer x month x category; nominal = expm1(pred) x smearing x CPI/100",
+        "smearing_factor": sel["smearing_factor"],
+        "note": "Hyper-parameters chosen by CV in phase 2. what-if predictions use 5 models cross-fitted by DISTRICT on all "
+                "rows: an existing district is predicted by the model that never saw it; a new catchment by the mean (log scale) "
+                "of the 5. 'model' (fit on all rows) is kept for reference only. Held-out metrics in metrics.json come from the "
+                "phase 2 model trained on training rows only.",
+        "features": {f: ({"type": "categorical", "values": C.CATS} if f == "category" else
+                         {"type": "integer" if f in ("urban_flag", "month_of_year") else "float",
+                          "min": float(allp[f].min()), "max": float(allp[f].max()),
+                          "p01": float(allp[f].quantile(0.01)), "p99": float(allp[f].quantile(0.99))})
+                     for f in C.FEATURES},
+    }
+    with open(os.path.join(MODELS, "feature_spec.json"), "w", encoding="utf-8") as fh:
+        json.dump(spec, fh, indent=2)
+    assert hashlib.sha256(open(C.LOCK, "rb").read()).hexdigest() == lock_hash, "lock file changed"
+    print(f"saved models/potential_model.joblib + feature_spec.json ({version}, {len(allp)} rows); test lock untouched")
+    sys.exit(0)
 
 # ============================================================================= 1. selection (train only)
 print("== 1. Model selection - time-ordered, dealer-grouped CV inside the training set")

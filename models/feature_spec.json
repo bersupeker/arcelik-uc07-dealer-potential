@@ -1,0 +1,98 @@
+{
+  "model_version": "phase2-v2",
+  "model": "HGB(depth=5, lr=0.1, leaf=150)",
+  "config": {
+    "model": "hgb",
+    "max_depth": 5,
+    "learning_rate": 0.1,
+    "min_samples_leaf": 150,
+    "max_iter": 400
+  },
+  "trained_at": "2026-12-30T18:29:53",
+  "training_rows": 20160,
+  "training_dealers": 120,
+  "training_months": [
+    "2024-11",
+    "2026-10"
+  ],
+  "target": "log1p(real sales, Nov-2024 TRY) per dealer x month x category; nominal = expm1(pred) x smearing x CPI/100",
+  "smearing_factor": 1.0055298846146583,
+  "note": "Hyper-parameters chosen by CV in phase 2. what-if predictions use 5 models cross-fitted by DISTRICT on all rows: an existing district is predicted by the model that never saw it; a new catchment by the mean (log scale) of the 5. 'model' (fit on all rows) is kept for reference only. Held-out metrics in metrics.json come from the phase 2 model trained on training rows only.",
+  "features": {
+    "log_households_c": {
+      "type": "float",
+      "min": 9.1597601945263,
+      "max": 12.129673519217608,
+      "p01": 9.742496512626461,
+      "p99": 12.126107624232912
+    },
+    "income_index": {
+      "type": "float",
+      "min": 55.0,
+      "max": 201.0,
+      "p01": 58.0,
+      "p99": 201.0
+    },
+    "new_housing_12m_per_1000hh": {
+      "type": "float",
+      "min": 2.093708615447746,
+      "max": 35.51326623970723,
+      "p01": 2.3455132150784324,
+      "p99": 33.47849954254345
+    },
+    "new_housing_lag1_3_per_1000hh": {
+      "type": "float",
+      "min": 0.1352283960979613,
+      "max": 3.940225678560536,
+      "p01": 0.19440522233818322,
+      "p99": 3.058574479208959
+    },
+    "rival_stores_per_10k_hh": {
+      "type": "float",
+      "min": 0.3846367533239026,
+      "max": 4.165398356269725,
+      "p01": 0.3846367533239026,
+      "p99": 4.165398356269725
+    },
+    "avg_household_size": {
+      "type": "float",
+      "min": 2.4,
+      "max": 4.1,
+      "p01": 2.4,
+      "p99": 4.1
+    },
+    "urban_flag": {
+      "type": "integer",
+      "min": 0.0,
+      "max": 1.0,
+      "p01": 0.0,
+      "p99": 1.0
+    },
+    "avg_temp_c": {
+      "type": "float",
+      "min": -0.3,
+      "max": 30.7,
+      "p01": -0.3,
+      "p99": 29.6
+    },
+    "month_of_year": {
+      "type": "integer",
+      "min": 1.0,
+      "max": 12.0,
+      "p01": 1.0,
+      "p99": 12.0
+    },
+    "category": {
+      "type": "categorical",
+      "values": [
+        "Refrigerator",
+        "Washing machine",
+        "Dishwasher",
+        "Oven/Cooker",
+        "TV",
+        "Air conditioner",
+        "Small appliances"
+      ]
+    }
+  }
+}

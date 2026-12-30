@@ -4,3 +4,10 @@ __pycache__/
 ~$*
 # generator answer key - kept private (regenerate with scripts/run_all.py)
 truth/
+# secrets and local state
+.env
+.env.*
+!.env.example
+logs/
+.venv/
+.pytest_cache/

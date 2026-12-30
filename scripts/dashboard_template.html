@@ -189,6 +189,43 @@ td.best{font-weight:700;color:var(--red)}
 .eq{display:block;padding:6px 10px;margin:4px 0 8px;white-space:pre-wrap}
 .empty{padding:30px;text-align:center;color:var(--text2)}
 footer{max-width:1500px;margin:0 auto;padding:0 20px 24px;color:var(--text2);font-size:11.5px}
+/* agent chat panel (phase 3) */
+.agent-btn{margin-left:8px;height:32px;border:0;border-radius:16px;padding:0 14px;background:var(--brand);color:var(--on-brand);font-weight:650;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.agent-btn:hover{background:var(--brand-d)}
+#agent{position:fixed;top:0;right:0;height:100vh;width:min(440px,100vw);background:var(--bg);border-left:1px solid var(--border);box-shadow:-8px 0 30px rgba(29,29,31,.12);z-index:45;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease}
+#agent.open{transform:none}
+.ag-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--tint)}
+.ag-head b{font-size:14px}.ag-head small{display:block;color:var(--text2);font-size:11px}
+.ag-head .x{margin-left:auto;border:0;background:var(--bg);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:17px;color:var(--text2)}
+.ag-body{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--canvas)}
+.ag-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ag-chips button{border:1px solid var(--border);background:var(--bg);border-radius:14px;padding:5px 10px;font-size:12px;cursor:pointer;text-align:left;color:var(--text)}
+.ag-chips button:hover{border-color:var(--red);color:var(--red)}
+.ag-msg{max-width:92%;padding:9px 11px;border-radius:10px;font-size:12.8px;line-height:1.45;word-wrap:break-word}
+.ag-msg.user{align-self:flex-end;background:var(--brand);color:var(--on-brand);border-bottom-right-radius:3px}
+.ag-msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--border);border-bottom-left-radius:3px}
+.ag-msg.err{align-self:stretch;background:#fff;border:1px dashed var(--red);color:var(--red)}
+.ag-msg p{margin:0 0 6px}.ag-msg p:last-child{margin-bottom:0}
+.ag-msg ul{margin:4px 0 6px;padding-left:18px}.ag-msg li{margin:2px 0}
+.ag-msg table{margin:6px 0;font-size:12px}.ag-msg th,.ag-msg td{padding:3px 6px;white-space:nowrap}
+.ag-msg .src{color:var(--text2);font-size:11.5px;border-top:1px solid var(--grid);padding-top:5px;margin-top:6px}
+.ag-msg a.dealer{color:var(--red);font-weight:650;cursor:pointer;text-decoration:underline dotted}
+.ag-how{margin-top:6px;font-size:11.5px}
+.ag-how summary{cursor:pointer;color:var(--red);font-weight:650}
+.ag-how ol{margin:6px 0 0;padding-left:18px}.ag-how li{margin-bottom:6px}
+.ag-how code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:var(--canvas);border-radius:3px;padding:0 3px;word-break:break-all}
+.ag-typing{align-self:flex-start;color:var(--text2);font-size:12px}
+.ag-typing span{display:inline-block;animation:agb 1.2s infinite}.ag-typing span:nth-child(2){animation-delay:.2s}.ag-typing span:nth-child(3){animation-delay:.4s}
+@keyframes agb{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.ag-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--bg)}
+.ag-form textarea{flex:1;resize:none;height:54px;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font:inherit;font-size:12.8px}
+.ag-form textarea:focus{outline:2px solid var(--tint);border-color:var(--red)}
+.ag-form button{border:0;border-radius:8px;background:var(--brand);color:var(--on-brand);font-weight:650;padding:0 14px;cursor:pointer}
+.ag-form button:disabled,.ag-form textarea:disabled{opacity:.5;cursor:not-allowed}
+.ag-note{font-size:11px;color:var(--text2);padding:0 12px 8px;background:var(--bg)}
+.ag-off{align-self:stretch;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.ag-off b{display:block;color:var(--red);font-size:14px;margin-bottom:4px}
+
 </style>
 </head>
 <body>
@@ -204,6 +241,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 20px 24px;color:var(--text2);fon
       <button data-page="dealers">Dealers</button>
       <button data-page="method">Methodology</button>
     </nav>
+    <button class="agent-btn" id="agent-open" type="button" aria-controls="agent">✦ Ask the dealer agent</button>
   </div>
   <div class="filters"><div class="inner" id="filterbar">
     <div class="f"><label for="f-province">Province</label><select id="f-province"></select></div>
@@ -410,6 +448,15 @@ footer{max-width:1500px;margin:0 auto;padding:0 20px 24px;color:var(--text2);fon
 </main>
 <footer id="foot"></footer>
 
+<aside id="agent" aria-label="Dealer agent" aria-hidden="true">
+  <div class="ag-head"><div><b>Ask the dealer agent</b><small>Answers come only from this dataset and the phase 2 models, via tools</small></div>
+    <button class="x" id="agent-close" aria-label="Close agent">×</button></div>
+  <div class="ag-body" id="ag-body">
+    <div class="ag-chips" id="ag-chips"></div>
+  </div>
+  <form class="ag-form" id="ag-form"><textarea id="ag-input" maxlength="1000" placeholder="Ask about dealers, targets, potential, segments… (Türkçe de olur)"></textarea><button id="ag-send" type="submit">Send</button></form>
+  <div class="ag-note" id="ag-note">Max 1,000 characters · the agent sees your current filters only when you say "these/current dealers".</div>
+</aside>
 <div id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 <div id="tip"></div>
 
@@ -1367,6 +1414,112 @@ document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click
 document.querySelectorAll('#fair-toggle button').forEach(b => b.addEventListener('click', () => { state.fairView = b.dataset.v; renderFairness(); }));
 $('dealer-search').addEventListener('input', e => { search = e.target.value; renderDealers(); });
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { RENDER[state.page](); if (openDealer) openDetail(openDealer); }, 150); });
+
+
+/* ---------- dealer agent panel (phase 3) ---------- */
+const AGENT = {history: [], busy: false, offline: location.protocol === 'file:',
+  chips: ['Which 5 dealers have the biggest target gap?', "Is Yıldız Elektronik's target fair vs its peers?",
+          'What potential does the model give a new dealer in Çankaya?', 'What if 3 more rival stores open in Kadıköy?']};
+const DEALER_LINKS = [...D].sort((a, b) => b.name.length - a.name.length);
+function agentOpen(open) {
+  $('agent').classList.toggle('open', open); $('agent').setAttribute('aria-hidden', String(!open));
+  if (open && AGENT.offline) agentOffline();
+  if (open) setTimeout(() => $('ag-input').focus(), 50);
+}
+function agentOffline(reason) {
+  AGENT.offline = true;
+  $('ag-input').disabled = true; $('ag-send').disabled = true;
+  if ($('ag-off')) return;
+  const url = DATA.agent_url;
+  const el = document.createElement('div');
+  el.className = 'ag-off'; el.id = 'ag-off';
+  el.innerHTML = `<b>Agent offline – open the hosted link</b>${esc(reason || 'This copy of the dashboard has no agent server behind it (opened as a file or from a static host).')}` +
+    (url ? `<br><a href="${esc(url)}" style="color:var(--red);font-weight:650">${esc(url)}</a>` : '<br><span class="muted">The hosted link (with login) is in the README.</span>');
+  $('ag-body').appendChild(el);
+}
+function mdToHtml(md) {
+  const lines = esc(md).split('\n'); let html = '', list = false, table = [];
+  const inline = t => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim())));
+    html += '<div class="tbl-wrap"><table><thead><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+    table = [];
+  };
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (l.startsWith('|')) { if (list) { html += '</ul>'; list = false; } table.push(l); continue; }
+    flushTable();
+    if (/^[-•*]\s+/.test(l)) { if (!list) { html += '<ul>'; list = true; } html += `<li>${inline(l.replace(/^[-•*]\s+/, ''))}</li>`; continue; }
+    if (list) { html += '</ul>'; list = false; }
+    if (!l) continue;
+    if (/^(sources|kaynaklar)\s*:/i.test(l)) html += `<div class="src">${inline(l)}</div>`;
+    else html += `<p>${inline(l.replace(/^#+\s*/, ''))}</p>`;
+  }
+  flushTable(); if (list) html += '</ul>';
+  return html;
+}
+function linkDealers(html) {
+  // replace dealer names (longest first) outside tags with clickable links that open the existing detail view
+  const parts = html.split(/(<[^>]+>)/);
+  return parts.map(p => {
+    if (p.startsWith('<')) return p;
+    const tokens = [];
+    DEALER_LINKS.forEach(d => {
+      const n = esc(d.name);
+      if (p.includes(n)) p = p.split(n).join(`\u0000${tokens.push(`<a class="dealer" data-id="${d.id}">${n}</a>`) - 1}\u0000`);
+    });
+    return p.replace(/\u0000(\d+)\u0000/g, (_, i) => tokens[+i]);
+  }).join('');
+}
+function howBox(calls) {
+  if (!calls || !calls.length) return '<details class="ag-how"><summary>How I got this</summary><p class="muted" style="margin:6px 0 0">No tool calls – the question was answered as outside the dataset.</p></details>';
+  return `<details class="ag-how"><summary>How I got this · ${calls.length} tool call${calls.length > 1 ? 's' : ''}</summary><ol>` + calls.map(c => {
+    const s = c.source || {};
+    const extra = Object.entries(s).filter(([k]) => !['files', 'model_version', 'period', 'rows_matched'].includes(k))
+      .map(([k, v]) => `${esc(k)}: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join(' · ');
+    return `<li><b>${esc(c.tool)}</b> <code>${esc(JSON.stringify(c.input))}</code><br>
+      <span class="muted">${c.ok ? '' : '⚠ ' + esc(c.status) + ' · '}rows matched: ${c.rows_matched ?? '–'} · read: ${esc((s.files || []).join(', '))} · model ${esc(s.model_version || '–')}${s.period ? ' · ' + esc(s.period) : ''}${extra ? '<br>' + extra : ''}</span></li>`;
+  }).join('') + '</ol></details>';
+}
+function agentBubble(kind, html) {
+  const el = document.createElement('div'); el.className = 'ag-msg ' + kind; el.innerHTML = html;
+  $('ag-body').appendChild(el); $('ag-body').scrollTop = $('ag-body').scrollHeight;
+  el.querySelectorAll('a.dealer').forEach(a => a.addEventListener('click', () => openDetail(a.dataset.id)));
+  return el;
+}
+async function agentAsk(q) {
+  q = (q || '').trim();
+  if (!q || AGENT.busy || AGENT.offline) return;
+  if (q.length > 1000) { agentBubble('err', 'Please keep questions under 1,000 characters.'); return; }
+  AGENT.busy = true; $('ag-send').disabled = true; $('ag-input').value = '';
+  agentBubble('user', esc(q));
+  const typing = document.createElement('div'); typing.className = 'ag-typing'; typing.id = 'ag-typing';
+  typing.innerHTML = 'Calling tools on your data <span>●</span><span>●</span><span>●</span>'; $('ag-body').appendChild(typing);
+  const filters = Object.fromEntries(Object.entries(state).filter(([k, v]) => ['province', 'district', 'segment', 'type', 'tier', 'brand', 'cat', 'flag'].includes(k) && v)
+    .map(([k, v]) => [k === 'type' ? 'dealer_type' : k === 'cat' ? 'category' : k, v]).concat([['period', `${DATA.months[state.from]}..${DATA.months[state.to]}`]]));
+  try {
+    const r = await fetch('api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, credentials: 'same-origin',
+      body: JSON.stringify({message: q, history: AGENT.history.slice(-6), filters})});
+    if (r.status === 404 || r.status === 405) { agentOffline(); return; }
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) { agentBubble('err', esc(out.answer || out.detail || out.error || `Request failed (${r.status})`)); return; }
+    agentBubble('bot', linkDealers(mdToHtml(out.answer || '')) + howBox(out.tool_calls));
+    AGENT.history.push({role: 'user', content: q}, {role: 'assistant', content: out.answer || ''});
+  } catch (e) {
+    agentBubble('err', 'Could not reach the agent server – check your connection or open the hosted link.');
+  } finally {
+    const t = $('ag-typing'); if (t) t.remove();
+    AGENT.busy = false; if (!AGENT.offline) $('ag-send').disabled = false;
+  }
+}
+$('ag-chips').innerHTML = AGENT.chips.map(c => `<button type="button">${esc(c)}</button>`).join('');
+$('ag-chips').querySelectorAll('button').forEach(b => b.addEventListener('click', () => agentAsk(b.textContent)));
+$('agent-open').addEventListener('click', () => agentOpen(!$('agent').classList.contains('open')));
+$('agent-close').addEventListener('click', () => agentOpen(false));
+$('ag-form').addEventListener('submit', e => { e.preventDefault(); agentAsk($('ag-input').value); });
+$('ag-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); agentAsk($('ag-input').value); } });
 
 initFilters();
 $('foot').textContent = `Dummy data for a course assignment · ${D.length} dealers · ${DATA.districts.length} districts · ${NM} months · model ${MODEL.selection.chosen} · built ${DATA.built} · M = million, Mr = milyar (billion) TRY`;

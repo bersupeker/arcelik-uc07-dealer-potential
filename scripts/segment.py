@@ -56,7 +56,8 @@ ACTIONS = {
 dd = C.dealer_catchment()
 dd["log_households_c"] = np.log(dd.households_c)
 dd["new_housing_per_1000hh"] = dd.new_housing_12m_c / dd.households_c * 1000
-X = StandardScaler().fit_transform(dd[FEATS])
+SCALER = StandardScaler().fit(dd[FEATS])
+X = SCALER.transform(dd[FEATS])
 
 curve = []
 models = {}
@@ -113,6 +114,11 @@ order = ["Affluent urban core", "Growing suburbs", "Crowded competitive centres"
 ranked = sorted(names, key=lambda c: order.index(names[c]) if names[c] in order else 99)
 seg_id = {c: f"S{i + 1}" for i, c in enumerate(ranked)}
 dd["segment_id"] = dd.cluster.map(seg_id)
+# phase 3: save the clustering so a what-if catchment can be assigned to a segment
+import joblib  # noqa: E402
+joblib.dump({"kmeans": models[K], "scaler": SCALER, "features": FEATS, "cluster_to_segment": seg_id,
+             "segment_names": {seg_id[c]: names[c] for c in names}, "k": K},
+            os.path.join(C.MODELS, "segment_model.joblib"))
 dd["segment_name"] = dd.cluster.map(names)
 
 # ---- fill predictions.csv and compute segment table
